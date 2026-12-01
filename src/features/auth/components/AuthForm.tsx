@@ -203,6 +203,9 @@ const AuthForm = () => {
               {isLogin ? "Log in" : "Sign up"}
             </Button>
           </Form>
+          {isLogin && import.meta.env.VITE_PASSWORD_RESET_ENABLED === "true" && (
+            <p className={styles.guest}><Link to="/forgot-password">Forgot password?</Link></p>
+          )}
 
           <div className={styles.divider}>OR</div>
 

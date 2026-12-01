@@ -1,6 +1,15 @@
 import { apiClient } from "../../api/client";
 import { normalizeApiError } from "../../api/errors";
 
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  const response = await apiClient.post("/user/password/forgot", { email });
+  if (response.status !== 202) throw new Error("Reset request was not accepted.");
+};
+
+export const resetPassword = async (token: string, password: string): Promise<void> => {
+  await apiClient.post("/user/password/reset", { token, password });
+};
+
 import type {
   AuthSession,
   GoogleLinkValues,
