@@ -10,6 +10,11 @@ export interface AuthSession {
   csrfToken: string;
 }
 
+export type SignUpResult = AuthSession | { verificationRequired: true };
+
+export const requiresEmailVerification = (result: SignUpResult): result is { verificationRequired: true } =>
+  "verificationRequired" in result && result.verificationRequired === true;
+
 export interface SignInValues {
   email: string;
   password: string;

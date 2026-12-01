@@ -8,6 +8,7 @@ import KapsuleMark from "../../../components/ui/KapsuleMark";
 import Wordmark from "../../../components/ui/Wordmark";
 import { clearAuthError, signIn, signUp } from "../authSlice";
 import type { SignInValues, SignUpValues } from "../auth.types";
+import { requiresEmailVerification } from "../auth.types";
 import styles from "./AuthForm.module.css";
 import type { AuthFormFields, AuthRouteState } from "./AuthForm.types";
 import GoogleSignInButton from "./GoogleSignInButton";
@@ -76,7 +77,11 @@ const AuthForm = () => {
           password: values.password,
           confirmPassword: values.confirmPassword,
         };
-        await dispatch(signUp(registration)).unwrap();
+        const result = await dispatch(signUp(registration)).unwrap();
+        if (requiresEmailVerification(result)) {
+          navigate("/check-inbox", { replace: true, state: { email: registration.email } });
+          return;
+        }
       }
 
       form.resetFields();

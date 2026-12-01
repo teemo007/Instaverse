@@ -1,4 +1,5 @@
 import { apiClient } from "../../api/client";
+import { normalizeApiError } from "../../api/errors";
 
 export const requestPasswordReset = async (email: string): Promise<void> => {
   const response = await apiClient.post("/user/password/forgot", { email });
@@ -13,6 +14,7 @@ import type {
   AuthSession,
   GoogleLinkValues,
   SignInValues,
+  SignUpResult,
   SignUpValues,
 } from "./auth.types";
 
@@ -30,9 +32,27 @@ export const signInRequest = async (
 
 export const signUpRequest = async (
   values: SignUpValues,
-): Promise<AuthSession> => {
-  const { data } = await apiClient.post<AuthSession>("/user/signup", values);
+): Promise<SignUpResult> => {
+  const { data } = await apiClient.post<SignUpResult>("/user/signup", values);
   return data;
+};
+
+export const resendVerification = async (email: string): Promise<void> => {
+  await apiClient.post("/user/resend-verification", { email });
+};
+
+export type VerificationResult = "verified" | "expired" | "invalid";
+
+export const verifyEmail = async (token: string): Promise<VerificationResult> => {
+  try {
+    await apiClient.post("/user/verify-email", { token });
+    return "verified";
+  } catch (error) {
+    const { status } = normalizeApiError(error);
+    if (status === 410) return "expired";
+    if (status === 400) return "invalid";
+    throw error;
+  }
 };
 
 export const signOutRequest = async (): Promise<void> => {

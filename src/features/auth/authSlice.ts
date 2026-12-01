@@ -5,6 +5,7 @@ import {
 } from "@reduxjs/toolkit";
 
 import type { AppError, AsyncStatus } from "../../api/api.types";
+import { requiresEmailVerification } from "./auth.types";
 import { normalizeApiError } from "../../api/errors";
 import {
   restoreSessionRequest,
@@ -19,6 +20,7 @@ import type {
   AuthUser,
   GoogleLinkValues,
   SignInValues,
+  SignUpResult,
   SignUpValues,
 } from "./auth.types";
 
@@ -77,7 +79,7 @@ export const signIn = createAsyncThunk<
 });
 
 export const signUp = createAsyncThunk<
-  AuthSession,
+  SignUpResult,
   SignUpValues,
   AuthThunkConfig
 >("auth/signUp", async (values, { rejectWithValue }) => {
@@ -183,7 +185,13 @@ const authSlice = createSlice({
         state.status = "loading";
         state.error = null;
       })
-      .addCase(signUp.fulfilled, applySession)
+      .addCase(signUp.fulfilled, (state, action) => {
+        if (requiresEmailVerification(action.payload)) {
+          clearSession(state);
+          return;
+        }
+        applySession(state, { ...action, payload: action.payload });
+      })
       .addCase(signUp.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload ?? normalizeApiError(action.error);

@@ -23,6 +23,23 @@ The cookie has no `Expires` or `Max-Age`, so it is browser-session scoped.
 Browsers configured to restore the previous session may restore session cookies
 after restart; explicit sign-out always revokes the server session.
 
+### Password sign-up and email verification
+
+When `POST /api/user/signup` returns `{ "verificationRequired": true }`, the
+browser opens the inbox screen and keeps the user signed out. A session response
+from an older API still opens the feed.
+
+Verification emails should link to `/verify-email#token=<URL-encoded token>`
+on the frontend origin. Opening the link displays a confirmation button. Only
+a click submits `POST /api/user/verify-email` with `{ token }`. A successful
+response offers sign-in, HTTP 410 shows an expired link, and HTTP 400 shows
+an invalid link. Either link error offers a fresh email, including on another
+device. Resending uses `POST /api/user/resend-verification` with `{ email }`.
+
+The companion [API issue #8](https://github.com/teemo007/Instaverse-api/issues/8)
+owns mail delivery, token expiration and single use, resend rate limits, and
+uniform resend responses regardless of account existence.
+
 ## Local development
 
 Requires Node.js 20.9+, the API on `http://localhost:5001`, and a Google Web
