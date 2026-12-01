@@ -54,6 +54,18 @@ URL.
 | `npm run lint` | Run ESLint with zero warnings |
 | `npm run build` | Type-check and build `dist/` |
 
+## Password recovery
+
+After deploying and testing the recovery API, set `VITE_PASSWORD_RESET_ENABLED=true`
+and rebuild the frontend to show the link to `/forgot-password` on the sign-in
+page. Both screens can be opened directly for integration testing before rollout.
+The request form posts `{ email }` to
+`/api/user/password/forgot` and shows the same confirmation for every accepted
+request (HTTP 202). The email should link to `/reset-password#token=<url-encoded-token>`
+on the frontend origin. The fragment keeps the token out of the page request.
+The reset form posts `{ token, password }` to `/api/user/password/reset` and
+links back to sign-in after success.
+
 ## Google Cloud configuration
 
 Create an OAuth 2.0 **Web application** client in Google Cloud. Under Authorized
