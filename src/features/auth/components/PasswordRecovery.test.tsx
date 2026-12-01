@@ -27,6 +27,7 @@ describe("password recovery", () => {
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: email } });
     fireEvent.click(screen.getByRole("button", { name: "Send reset link" }));
     expect(await screen.findByRole("status")).toHaveTextContent("If an account exists for that email, you will receive a password reset link.");
+    expect(screen.getByRole("heading", { name: "Check your email" })).toBeVisible();
     expect(post).toHaveBeenCalledWith("/user/password/forgot", { email });
   });
 
@@ -40,6 +41,7 @@ describe("password recovery", () => {
   it("validates confirmation and submits the emailed token and new password", async () => {
     const post = vi.spyOn(apiClient, "post").mockResolvedValue({ status: 204 });
     openForm("reset", "#token=test%2Bvalue");
+    expect(screen.queryByRole("link", { name: /request a new link/i })).toBeNull();
     const password = "new password for test";
     fireEvent.change(screen.getByLabelText(/^New password/), { target: { value: password } });
     const confirmation = screen.getByLabelText("Confirm new password");
@@ -47,10 +49,12 @@ describe("password recovery", () => {
     const submit = screen.getByRole("button", { name: "Reset password" });
     fireEvent.click(submit);
     expect(screen.getByRole("alert")).toHaveTextContent("do not match");
+    expect(screen.queryByRole("link", { name: /request a new link/i })).toBeNull();
     expect(post).not.toHaveBeenCalled();
     fireEvent.change(confirmation, { target: { value: password } });
     fireEvent.click(submit);
     expect(await screen.findByRole("status")).toHaveTextContent("Your password has been reset");
+    expect(screen.queryByRole("link", { name: /request a new link/i })).toBeNull();
     expect(post).toHaveBeenCalledWith("/user/password/reset", { token: "test+value", password });
   });
 
@@ -62,6 +66,7 @@ describe("password recovery", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("request a new link");
+    expect(screen.getByRole("link", { name: /request a new link/i })).toHaveAttribute("href", "/forgot-password");
     expect(screen.queryByRole("status")).toBeNull();
   });
 });
