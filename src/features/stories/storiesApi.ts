@@ -32,6 +32,7 @@ export const deleteStoryRequest = async (storyId: string): Promise<void> => {
 export const likeStoryRequest = async (storyId: string): Promise<Story> => {
   const { data } = await apiClient.patch<Story>(
     `/stories/${storyId}/likeStroy`,
+    {},
   );
   return data;
 };
