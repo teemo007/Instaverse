@@ -7,7 +7,7 @@ import styles from "./RootLayout.module.css";
 const RootLayout = () => {
   const { pathname } = useLocation();
 
-  if (pathname === "/authForm") {
+  if (["/authForm", "/check-inbox", "/verify-email"].includes(pathname)) {
     return (
       <main className={styles.bare}>
         <Outlet />
