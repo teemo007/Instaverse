@@ -90,11 +90,13 @@ The API rewrite must be above the SPA fallback. Otherwise `/api` requests return
 `index.html`, session restoration fails, and JSON parsing errors appear in the
 browser.
 
-Add static response headers in Render:
+In the Render Dashboard, open the frontend Static Site and set these rules
+under **Headers**.
 
 | Path | Header | Value |
 |---|---|---|
 | `/*` | `X-Content-Type-Options` | `nosniff` |
+| `/*` | `X-Frame-Options` | `DENY` |
 | `/*` | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `/*` | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 
