@@ -1,24 +1,23 @@
 import { Button, Input } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import KapsuleMark from "../../../components/ui/KapsuleMark";
 import { resendVerification, verifyEmail, type VerificationResult } from "../authApi";
-import styles from "./AuthForm.module.css";
+import styles from "./AuthActionCard.module.css";
 
 function VerificationCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className={styles.page}>
-      <div className={styles.column}>
-        <section className={`${styles.box} ${styles.formBox}`}>
-          <Link to="/" className={styles.brand} aria-label="Kapsule home">
-            <KapsuleMark size={48} />
-          </Link>
-          <h1>{title}</h1>
-          {children}
-          <p className={styles.guest}><Link to="/authForm">Back to sign in</Link></p>
-        </section>
-      </div>
+      <section className={styles.card}>
+        <Link to="/" className={styles.brand} aria-label="Kapsule home">
+          <KapsuleMark size={40} />
+        </Link>
+        <h1>{title}</h1>
+        {children}
+        <footer><Link to="/authForm"><ArrowLeftOutlined aria-hidden /> Back to sign in</Link></footer>
+      </section>
     </div>
   );
 }
@@ -43,10 +42,11 @@ export function CheckInbox() {
 
   return (
     <VerificationCard title={registeredEmail ? "Check your inbox" : "Request a new verification link"}>
-      <form onSubmit={resendLink}>
-        {registeredEmail ? (
-          <p>Check <strong>{registeredEmail}</strong> for your verification link.</p>
-        ) : (
+      {registeredEmail && (
+        <p>We sent a verification link to <strong className={styles.email}>{registeredEmail}</strong></p>
+      )}
+      <form className={styles.form} onSubmit={resendLink}>
+        {!registeredEmail && (
           <label>Email address
             <Input type="email" name="email" autoComplete="email" required />
           </label>
@@ -55,8 +55,8 @@ export function CheckInbox() {
           Resend verification email
         </Button>
       </form>
-      {status === "sent" && <p role="status">If your email is awaiting verification, check your inbox for a new link.</p>}
-      {status === "failed" && <p className={styles.error} role="alert">Unable to resend the email. Please try again.</p>}
+      {status === "sent" && <p className={styles.feedback} role="status">If your email is awaiting verification, check your inbox for a new link.</p>}
+      {status === "failed" && <p className={`${styles.feedback} ${styles.error}`} role="alert">Unable to resend the email. Please try again.</p>}
     </VerificationCard>
   );
 }
@@ -92,7 +92,7 @@ function VerificationForm({ token }: { token: string }) {
     return (
       <VerificationCard title={title}>
         <p role="status">{message}</p>
-        {result !== "verified" && <Link to="/check-inbox">Request a new link</Link>}
+        {result !== "verified" && <p className={styles.feedback}><Link to="/check-inbox">Request a new link</Link></p>}
       </VerificationCard>
     );
   }
@@ -100,10 +100,10 @@ function VerificationForm({ token }: { token: string }) {
   return (
     <VerificationCard title="Verify your email">
       <p>Confirm that this email address belongs to you.</p>
-      <Button type="primary" className={styles.submit} loading={status === "verifying"} onClick={confirmEmail} block>
+      <Button type="primary" className={`${styles.submit} ${styles.action}`} loading={status === "verifying"} onClick={confirmEmail} block>
         Verify email
       </Button>
-      {status === "failed" && <p className={styles.error} role="alert">Unable to verify your email right now. Please try again.</p>}
+      {status === "failed" && <p className={`${styles.feedback} ${styles.error}`} role="alert">Unable to verify your email right now. Please try again.</p>}
     </VerificationCard>
   );
 }
