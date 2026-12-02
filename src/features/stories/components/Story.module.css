@@ -31,14 +31,6 @@
   padding: 8px 4px 12px;
 }
 
-@media (max-width: 767px) {
-  .header,
-  .body {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-}
-
 .author {
   display: flex;
   flex: 1;
@@ -198,6 +190,13 @@
   flex-direction: column;
   gap: 6px;
   padding: 0 4px;
+}
+
+@media (max-width: 767px) {
+  .header,
+  .body {
+    padding-inline: 12px;
+  }
 }
 
 .likes {
