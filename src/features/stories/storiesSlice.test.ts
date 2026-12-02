@@ -74,13 +74,13 @@ describe("storiesSlice", () => {
     });
   });
 
-  it("appends a newly created story", () => {
+  it("puts a newly created story at the top of the feed", () => {
     const nextState = storiesReducer(
       stateWithStories(firstStory),
       createStory.fulfilled(secondStory, "request-1", storyInput),
     );
 
-    expect(nextState.items).toEqual([firstStory, secondStory]);
+    expect(nextState.items).toEqual([secondStory, firstStory]);
   });
 
   it("replaces an updated story by id", () => {

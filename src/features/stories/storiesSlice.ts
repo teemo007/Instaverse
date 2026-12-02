@@ -113,7 +113,7 @@ const storiesSlice = createSlice({
         state.error = null;
       })
       .addCase(createStory.fulfilled, (state, action) => {
-        state.items.push(action.payload);
+        state.items.unshift(action.payload);
         state.status = "succeeded";
         state.error = null;
       })
