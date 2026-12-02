@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 
 import { requestPasswordReset, resetPassword } from "../authApi";
 import KapsuleMark from "../../../components/ui/KapsuleMark";
-import styles from "./PasswordRecovery.module.css";
+import styles from "./AuthActionCard.module.css";
 
 type Mode = "forgot" | "reset";
 

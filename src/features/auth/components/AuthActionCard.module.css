@@ -17,6 +17,8 @@
 
 .card > svg { display: block; }
 
+.brand { display: inline-flex; }
+
 .card h1 {
   margin: 22px 0 8px;
   font-size: clamp(25px, 4vw, 30px);
@@ -27,7 +29,17 @@
 .card p {
   color: var(--text-secondary);
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
+
+.email {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.action { margin-top: 24px; }
+.feedback { margin-top: 12px; }
 
 .form {
   display: grid;
@@ -42,13 +54,13 @@
   line-height: 1.4;
 }
 
-.form input, .form .submit {
+.form input, .card .submit {
   min-height: 44px;
   font-size: 16px;
   border-radius: var(--radius-sm);
 }
 
-.form .error { color: var(--danger); }
+.card .error { color: var(--danger); }
 .card p a { color: var(--link); }
 
 .card footer {
