@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it } from "vitest";
 
-import { authReducer, sessionExpired } from "../auth/authSlice";
+import { authReducer, sessionExpired, signIn } from "../auth/authSlice";
 import type { RootState } from "../../app/store";
 import { fetchFriendships, friendsReducer, selectRelationship } from "./friendsSlice";
 
@@ -45,6 +45,18 @@ describe("friendsSlice", () => {
     expect(selectRelationship(state, "in1")).toBe("incoming");
     expect(selectRelationship(state, "out1")).toBe("outgoing");
     expect(selectRelationship(state, "stranger")).toBe("none");
+  });
+
+  it("discards previous-account lists and pending responses on a direct account switch", () => {
+    const store = makeStore();
+    store.dispatch(fetchFriendships.pending("first", undefined));
+    store.dispatch(fetchFriendships.fulfilled(lists("Previous friend"), "first", undefined));
+    store.dispatch(fetchFriendships.pending("slow", undefined));
+    store.dispatch(signIn.fulfilled({
+      user: { _id: "new", username: "New", email: "new@example.com" }, csrfToken: "new-token",
+    }, "sign-in", { email: "new@example.com", password: "test-password" }));
+    store.dispatch(fetchFriendships.fulfilled(lists("Late previous friend"), "slow", undefined));
+    expect(store.getState().friends).toMatchObject({ friends: [], incoming: [], outgoing: [], status: "idle" });
   });
 
   it("clears the lists when the session expires", () => {

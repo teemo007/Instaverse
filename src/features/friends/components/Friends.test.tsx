@@ -32,7 +32,7 @@ describe("Friends page", () => {
         outgoing: [{ id: "u3", username: "Bo" }],
       }),
     });
-    expect(screen.getByRole("link", { name: /Ann/ })).toHaveAttribute("href", "/u/u2");
+    expect(screen.getByRole("link", { name: /Ann/ })).toHaveAttribute("href", "/users/u2");
     expect(screen.getByRole("button", { name: "Accept" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Requested" })).toBeInTheDocument();
   });

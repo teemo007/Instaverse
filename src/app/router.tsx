@@ -24,6 +24,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          { path: "/users/:userId", element: <Profile /> },
           { path: "/u/:userId", element: <Profile /> },
           { path: "/friends", element: <Friends /> },
         ],

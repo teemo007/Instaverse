@@ -39,7 +39,7 @@ const AppBar = () => {
   const { status, user } = useAppSelector((state) => state.auth);
   const incomingCount = useAppSelector(selectIncomingCount);
   const navigate = useNavigate();
-  const profilePath = user ? `/u/${user._id}` : "/";
+  const profilePath = user ? `/users/${user._id}` : "/";
   const friendsLabel = incomingCount
     ? `Friends, ${incomingCount} pending ${incomingCount === 1 ? "request" : "requests"}`
     : "Friends";

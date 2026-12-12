@@ -10,8 +10,8 @@ import type {
 
 const peerPath = (peerId: string) => encodeURIComponent(peerId);
 
-export const fetchProfileRequest = async (userId: string): Promise<Profile> => {
-  const { data } = await apiClient.get<Profile>(`/user/${peerPath(userId)}`);
+export const fetchProfileRequest = async (userId: string, signal?: AbortSignal): Promise<Profile> => {
+  const { data } = await apiClient.get<Profile>(`/user/${peerPath(userId)}`, { signal });
   return data;
 };
 
@@ -26,13 +26,13 @@ export const searchUsersRequest = async (
   return data;
 };
 
-export const fetchFriendsRequest = async (): Promise<PublicUser[]> => {
-  const { data } = await apiClient.get<PublicUser[]>("/friends");
+export const fetchFriendsRequest = async (signal?: AbortSignal): Promise<PublicUser[]> => {
+  const { data } = await apiClient.get<PublicUser[]>("/friends", { signal });
   return data;
 };
 
-export const fetchFriendRequestsRequest = async (): Promise<FriendRequests> => {
-  const { data } = await apiClient.get<FriendRequests>("/friends/requests");
+export const fetchFriendRequestsRequest = async (signal?: AbortSignal): Promise<FriendRequests> => {
+  const { data } = await apiClient.get<FriendRequests>("/friends/requests", { signal });
   return data;
 };
 

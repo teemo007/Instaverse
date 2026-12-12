@@ -133,11 +133,11 @@ const Story = (story: StoryModel) => {
     <article className={styles.post} aria-label={`Post by ${username}`}>
       {modalContext}
       <header className={styles.header}>
-        <Link to={`/u/${userId}`} className={styles.avatarLink} aria-hidden="true" tabIndex={-1}>
+        <Link to={`/users/${userId}`} className={styles.avatarLink} aria-hidden="true" tabIndex={-1}>
           <UserAvatar username={username} size={32} ring />
         </Link>
         <div className={styles.author}>
-          <Link to={`/u/${userId}`} className={styles.username}>{username}</Link>
+          <Link to={`/users/${userId}`} className={styles.username}>{username}</Link>
           <span className={styles.dot}>•</span>
           <time
             className={styles.time}

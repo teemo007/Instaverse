@@ -72,6 +72,16 @@ describe("usePolling", () => {
     expect(task).toHaveBeenCalledTimes(3);
   });
 
+  it("refreshes immediately when the session changes even with a previous request in flight", async () => {
+    const task = vi.fn(() => new Promise<void>(() => {}));
+    const { rerender } = renderHook(({ sessionKey }) => usePolling(task, 1000, { sessionKey }), {
+      initialProps: { sessionKey: "a" },
+    });
+    rerender({ sessionKey: "b" });
+    await flush();
+    expect(task).toHaveBeenCalledTimes(2);
+  });
+
   it("stops when disabled", async () => {
     const task = vi.fn().mockResolvedValue(undefined);
     const { rerender } = renderHook(({ enabled }) => usePolling(task, 1000, { enabled }), {

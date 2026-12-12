@@ -9,10 +9,10 @@ export const FRIENDS_POLL_MS = 30_000;
 // Keeps the friend lists and the request badge fresh while signed in.
 export const useFriendsSync = (): void => {
   const dispatch = useAppDispatch();
-  const signedIn = useAppSelector((state) => Boolean(state.auth.user));
+  const sessionKey = useAppSelector((state) => state.auth.csrfToken ?? undefined);
   const refresh = useCallback(
-    () => dispatch(fetchFriendships()).unwrap(),
+    (signal: AbortSignal) => dispatch(fetchFriendships(undefined, { signal })).unwrap(),
     [dispatch],
   );
-  usePolling(refresh, FRIENDS_POLL_MS, { enabled: signedIn });
+  usePolling(refresh, FRIENDS_POLL_MS, { enabled: Boolean(sessionKey), sessionKey });
 };

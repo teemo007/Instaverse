@@ -1,6 +1,6 @@
 import { CameraOutlined } from "@ant-design/icons";
 import { Button, Modal } from "antd";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import type { AppError } from "../../../api/api.types";
@@ -23,6 +23,12 @@ type LoadState =
 
 const Profile = () => {
   const { userId = "" } = useParams();
+  return <UserProfile key={userId} userId={userId} />;
+};
+
+const UserProfile = ({ userId }: { userId: string }) => {
+  const [revision, setRevision] = useState(0);
+  const refresh = () => setRevision((value) => value + 1);
   const dispatch = useAppDispatch();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [openStoryId, setOpenStoryId] = useState<string | null>(null);
@@ -30,22 +36,17 @@ const Profile = () => {
   const listsLoaded = useAppSelector((root) => root.friends.status === "succeeded");
   const listRelationship = useAppSelector((root) => selectRelationship(root, userId));
 
-  const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const profile = await fetchProfileRequest(userId);
-      if (!signal?.aborted) setState({ status: "ready", profile });
-    } catch (error) {
-      if (!signal?.aborted) setState({ status: "failed", error: normalizeApiError(error) });
-    }
-  }, [userId]);
-
   useEffect(() => {
     const controller = new AbortController();
-    setState({ status: "loading" });
-    setOpenStoryId(null);
-    void load(controller.signal);
+    fetchProfileRequest(userId, controller.signal)
+      .then((profile) => {
+        if (!controller.signal.aborted) setState({ status: "ready", profile });
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setState({ status: "failed", error: normalizeApiError(error) });
+      });
     return () => controller.abort();
-  }, [load]);
+  }, [userId, revision]);
 
   useEffect(() => {
     if (stories.status === "idle") void dispatch(fetchStories());
@@ -78,7 +79,7 @@ const Profile = () => {
               <Button type="primary">Find people</Button>
             </Link>
           ) : (
-            <Button type="primary" onClick={() => void load()}>
+            <Button type="primary" onClick={refresh}>
               Try again
             </Button>
           )}
@@ -112,7 +113,7 @@ const Profile = () => {
             username={profile.username}
             relationship={relationship}
             showMore
-            onChanged={() => void load()}
+            onChanged={refresh}
           />
         </div>
       </header>

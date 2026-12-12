@@ -1,9 +1,9 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
 
 import type { AppError, AsyncStatus } from "../../api/api.types";
 import { normalizeApiError } from "../../api/errors";
 import type { RootState } from "../../app/store";
-import { sessionExpired, signOut } from "../auth/authSlice";
+import { linkGoogle, restoreSession, sessionExpired, signIn, signInWithGoogle, signOut, signUp } from "../auth/authSlice";
 import {
   fetchFriendRequestsRequest,
   fetchFriendsRequest,
@@ -49,11 +49,11 @@ export const fetchFriendships = createAsyncThunk<
   FriendLists,
   void,
   { rejectValue: AppError }
->("friends/fetchFriendships", async (_, { rejectWithValue }) => {
+>("friends/fetchFriendships", async (_, { rejectWithValue, signal }) => {
   try {
     const [friends, requests] = await Promise.all([
-      fetchFriendsRequest(),
-      fetchFriendRequestsRequest(),
+      fetchFriendsRequest(signal),
+      fetchFriendRequestsRequest(signal),
     ]);
     return { friends, ...requests };
   } catch (error) {
@@ -67,14 +67,15 @@ export const fetchFriendships = createAsyncThunk<
 export const performFriendAction = createAsyncThunk<
   Relationship | null,
   FriendActionArgs,
-  { rejectValue: AppError }
->("friends/performFriendAction", async ({ action, peerId }, { dispatch, rejectWithValue }) => {
+  { rejectValue: AppError; state: RootState }
+>("friends/performFriendAction", async ({ action, peerId }, { dispatch, getState, rejectWithValue }) => {
+  const session = getState().auth.csrfToken;
   try {
     return await friendActionRequest(action, peerId);
   } catch (error) {
     return rejectWithValue(normalizeApiError(error));
   } finally {
-    void dispatch(fetchFriendships());
+    if (session && getState().auth.csrfToken === session) void dispatch(fetchFriendships());
   }
 });
 
@@ -102,7 +103,9 @@ const friendsSlice = createSlice({
         state.error = action.payload ?? normalizeApiError(action.error);
       })
       .addCase(signOut.fulfilled, () => initialState)
-      .addCase(sessionExpired, () => initialState);
+      .addCase(sessionExpired, () => initialState)
+      .addMatcher(isAnyOf(restoreSession.fulfilled, signIn.fulfilled, signUp.fulfilled,
+        signInWithGoogle.fulfilled, linkGoogle.fulfilled), () => initialState);
   },
 });
 

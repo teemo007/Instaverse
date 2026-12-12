@@ -20,7 +20,7 @@ const SEARCH_MAX_LENGTH = 50;
 
 const UserRow = ({ user, relationship }: { user: PublicUser; relationship: Relationship }) => (
   <li className={styles.row}>
-    <Link to={`/u/${user.id}`} className={styles.person}>
+    <Link to={`/users/${user.id}`} className={styles.person}>
       <UserAvatar username={user.username} size={44} />
       <span className={styles.name}>{user.username}</span>
     </Link>
@@ -152,7 +152,9 @@ const SearchTab = () => {
     setSearch({ status: "loading" });
     const timer = setTimeout(() => {
       searchUsersRequest(trimmed, controller.signal)
-        .then((results) => setSearch({ status: "done", query: trimmed, results }))
+        .then((results) => {
+          if (!controller.signal.aborted) setSearch({ status: "done", query: trimmed, results });
+        })
         .catch((error: unknown) => {
           if (!controller.signal.aborted) {
             setSearch({ status: "failed", error: normalizeApiError(error) });

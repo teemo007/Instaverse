@@ -12,7 +12,7 @@ const RequireAuth = () => {
     return <Navigate to="/authForm" replace state={state} />;
   }
 
-  return <Outlet />;
+  return <Outlet key={user._id} />;
 };
 
 export default RequireAuth;

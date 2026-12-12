@@ -4,15 +4,16 @@ const MAX_BACKOFF_MS = 60_000;
 
 interface PollingOptions {
   enabled?: boolean;
+  sessionKey?: string;
 }
 
 // Runs `task` now and then every `intervalMs` after the previous run settles,
 // so requests never overlap. Pauses while the tab is hidden and runs again as
 // soon as it is visible. A rejected task doubles the delay, up to one minute.
 export const usePolling = (
-  task: () => Promise<unknown>,
+  task: (signal: AbortSignal) => Promise<unknown>,
   intervalMs: number,
-  { enabled = true }: PollingOptions = {},
+  { enabled = true, sessionKey }: PollingOptions = {},
 ): void => {
   const taskRef = useRef(task);
   useEffect(() => {
@@ -22,6 +23,7 @@ export const usePolling = (
   useEffect(() => {
     if (!enabled) return undefined;
 
+    const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let running = false;
     let stopped = false;
@@ -40,7 +42,7 @@ export const usePolling = (
       if (running || stopped || document.hidden) return;
       running = true;
       try {
-        await taskRef.current();
+        await taskRef.current(controller.signal);
         failures = 0;
       } catch {
         failures += 1;
@@ -60,8 +62,9 @@ export const usePolling = (
 
     return () => {
       stopped = true;
+      controller.abort();
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [enabled, intervalMs]);
+  }, [enabled, intervalMs, sessionKey]);
 };

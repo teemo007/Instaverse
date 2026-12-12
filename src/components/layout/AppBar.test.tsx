@@ -144,7 +144,7 @@ describe("AppBar friends", () => {
     renderSignedIn();
     expect(screen.getByRole("link", { name: "Profile, Kyle" })).toHaveAttribute(
       "href",
-      "/u/user-1",
+      "/users/user-1",
     );
     expect(screen.getAllByRole("link", { name: "Friends" })).toHaveLength(2);
   });
