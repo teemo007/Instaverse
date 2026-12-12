@@ -14,10 +14,11 @@ const session: AuthSession = {
 };
 
 describe("store", () => {
-  it("contains exactly the three domain slices", () => {
+  it("contains exactly the four domain slices", () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       "auth",
       "comments",
+      "friends",
       "stories",
     ]);
   });
@@ -38,5 +39,6 @@ describe("store", () => {
     expect(stateAfterExpiry.auth.csrfToken).toBeNull();
     expect(stateAfterExpiry.stories).toBe(stateBeforeExpiry.stories);
     expect(stateAfterExpiry.comments).toBe(stateBeforeExpiry.comments);
+    expect(stateAfterExpiry.friends.status).toBe("idle");
   });
 });

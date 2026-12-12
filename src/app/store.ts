@@ -6,6 +6,7 @@ import {
 } from "../api/client";
 import { authReducer, sessionExpired } from "../features/auth/authSlice";
 import { commentsReducer } from "../features/comments/commentsSlice";
+import { friendsReducer } from "../features/friends/friendsSlice";
 import { storiesReducer } from "../features/stories/storiesSlice";
 
 export const store = configureStore({
@@ -13,6 +14,7 @@ export const store = configureStore({
     auth: authReducer,
     stories: storiesReducer,
     comments: commentsReducer,
+    friends: friendsReducer,
   },
 });
 

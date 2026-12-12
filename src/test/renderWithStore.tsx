@@ -1,0 +1,59 @@
+import { configureStore } from "@reduxjs/toolkit";
+import { render } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { Provider } from "react-redux";
+import { MemoryRouter } from "react-router-dom";
+import { vi } from "vitest";
+
+import { authReducer } from "../features/auth/authSlice";
+import { friendsReducer, type FriendsState } from "../features/friends/friendsSlice";
+
+export const signedInAuth = {
+  user: { _id: "me", username: "Me", email: "me@example.com" },
+  csrfToken: "csrf",
+  status: "succeeded" as const,
+  initialized: true,
+  error: null,
+};
+
+export const loadedFriends = (overrides: Partial<FriendsState> = {}): FriendsState => ({
+  friends: [],
+  incoming: [],
+  outgoing: [],
+  status: "succeeded",
+  error: null,
+  latestRequestId: null,
+  ...overrides,
+});
+
+// Ant Design's responsive components query matchMedia, which jsdom lacks.
+export const stubMatchMedia = () =>
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }),
+  });
+
+export const renderWithStore = (
+  ui: ReactElement,
+  { friends = loadedFriends(), path = "/" }: { friends?: FriendsState; path?: string } = {},
+) => {
+  const store = configureStore({
+    reducer: { auth: authReducer, friends: friendsReducer },
+    preloadedState: { auth: signedInAuth, friends },
+  });
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
+    </Provider>,
+  );
+  return store;
+};

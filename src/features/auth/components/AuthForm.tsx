@@ -33,6 +33,10 @@ const Hero = () => (
   </div>
 );
 
+// Only follow app-relative paths, never another origin such as "//evil.test".
+const safeReturnPath = (path?: string): string =>
+  path?.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/";
+
 const AuthForm = () => {
   const location = useLocation();
   const routeState = location.state as AuthRouteState | null;
@@ -41,6 +45,7 @@ const AuthForm = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { error, status, user } = useAppSelector((state) => state.auth);
+  const returnTo = safeReturnPath(routeState?.from);
 
   useEffect(() => {
     setIsLogin(routeState?.mode !== "signUp");
@@ -48,8 +53,8 @@ const AuthForm = () => {
   }, [routeState?.mode, form]);
 
   useEffect(() => {
-    if (user) navigate("/", { replace: true });
-  }, [user, navigate]);
+    if (user) navigate(returnTo, { replace: true });
+  }, [user, navigate, returnTo]);
 
   useEffect(
     () => () => {
@@ -85,7 +90,7 @@ const AuthForm = () => {
       }
 
       form.resetFields();
-      navigate("/");
+      navigate(returnTo);
     } catch {
       // The rejected thunk stores the normalized error in the auth slice.
     }

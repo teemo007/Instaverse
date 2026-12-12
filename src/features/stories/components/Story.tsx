@@ -9,7 +9,7 @@ import {
 import { Dropdown, Modal, message } from "antd";
 import moment from "moment";
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
@@ -133,9 +133,11 @@ const Story = (story: StoryModel) => {
     <article className={styles.post} aria-label={`Post by ${username}`}>
       {modalContext}
       <header className={styles.header}>
-        <UserAvatar username={username} size={32} ring />
+        <Link to={`/users/${userId}`} className={styles.avatarLink} aria-hidden="true" tabIndex={-1}>
+          <UserAvatar username={username} size={32} ring />
+        </Link>
         <div className={styles.author}>
-          <span className={styles.username}>{username}</span>
+          <Link to={`/users/${userId}`} className={styles.username}>{username}</Link>
           <span className={styles.dot}>•</span>
           <time
             className={styles.time}
