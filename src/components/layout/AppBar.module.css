@@ -89,6 +89,12 @@
   transition: transform 150ms ease;
 }
 
+/* Badge wraps the icon, so the icon carries the nav icon size itself. */
+.badgedIcon {
+  color: var(--text);
+  font-size: 24px;
+}
+
 .navLabel {
   display: none;
   overflow: hidden;

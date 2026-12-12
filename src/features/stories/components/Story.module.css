@@ -41,9 +41,20 @@
 
 .username {
   overflow: hidden;
+  color: inherit;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+a.username:hover {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.avatarLink {
+  display: inline-flex;
+  flex-shrink: 0;
 }
 
 .dot,

@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { authReducer } from "../../features/auth/authSlice";
 import { signOutRequest } from "../../features/auth/authApi";
+import { friendsReducer } from "../../features/friends/friendsSlice";
 import { ComposerContext } from "../../features/stories/composer/composerContext";
 import AppBar from "./AppBar";
 
@@ -43,10 +44,18 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderSignedIn = () => {
+const renderSignedIn = (incoming: { id: string; username: string }[] = []) => {
   const store = configureStore({
-    reducer: { auth: authReducer },
+    reducer: { auth: authReducer, friends: friendsReducer },
     preloadedState: {
+      friends: {
+        friends: [],
+        incoming,
+        outgoing: [],
+        status: "succeeded" as const,
+        error: null,
+        latestRequestId: null,
+      },
       auth: {
         user: { _id: "user-1", username: "Kyle", email: "kyle@example.com" },
         csrfToken: "csrf-token",
@@ -117,5 +126,26 @@ describe("AppBar sign out", () => {
 
     expect(await screen.findByText("Home page")).toBeInTheDocument();
     expect(errorToast).not.toHaveBeenCalled();
+  });
+});
+
+describe("AppBar friends", () => {
+  it("links to friends with the pending request count", () => {
+    renderSignedIn([
+      { id: "u2", username: "Ann" },
+      { id: "u3", username: "Bo" },
+    ]);
+    const links = screen.getAllByRole("link", { name: "Friends, 2 pending requests" });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => expect(link).toHaveAttribute("href", "/friends"));
+  });
+
+  it("links the signed-in user to their own profile", () => {
+    renderSignedIn();
+    expect(screen.getByRole("link", { name: "Profile, Kyle" })).toHaveAttribute(
+      "href",
+      "/u/user-1",
+    );
+    expect(screen.getAllByRole("link", { name: "Friends" })).toHaveLength(2);
   });
 });

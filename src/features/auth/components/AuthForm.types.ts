@@ -7,6 +7,8 @@ export interface AuthFormFields {
 
 export interface AuthRouteState {
   mode?: "signIn" | "signUp";
+  // Same-origin path to return to after signing in, set by RequireAuth.
+  from?: string;
 }
 
 export interface GoogleLinkFields {

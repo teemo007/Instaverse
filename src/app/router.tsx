@@ -1,10 +1,13 @@
 import { createBrowserRouter } from "react-router-dom";
 
 import ErrorPage from "../components/layout/ErrorPage";
+import RequireAuth from "../components/layout/RequireAuth";
 import RootLayout from "../components/layout/RootLayout";
 import AuthForm from "../features/auth/components/AuthForm";
 import { CheckInbox, VerifyEmail } from "../features/auth/components/EmailVerification";
 import PasswordRecovery from "../features/auth/components/PasswordRecovery";
+import Friends from "../features/friends/components/Friends";
+import Profile from "../features/friends/components/Profile";
 import Home from "../features/stories/components/Home";
 
 export const router = createBrowserRouter([
@@ -18,6 +21,13 @@ export const router = createBrowserRouter([
       { path: "/verify-email", element: <VerifyEmail /> },
       { path: "/forgot-password", element: <PasswordRecovery key="forgot" mode="forgot" /> },
       { path: "/reset-password", element: <PasswordRecovery key="reset" mode="reset" /> },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: "/u/:userId", element: <Profile /> },
+          { path: "/friends", element: <Friends /> },
+        ],
+      },
     ],
   },
 ]);

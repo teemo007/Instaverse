@@ -7,13 +7,16 @@ import {
   MoonOutlined,
   PlusSquareOutlined,
   SunOutlined,
+  TeamOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
-import { Button, Dropdown, type MenuProps } from "antd";
-import { Link, NavLink } from "react-router-dom";
+import { Badge, Button, Dropdown, type MenuProps } from "antd";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useColorScheme, type SchemePreference } from "../../app/colorScheme";
 import { useAppSelector } from "../../app/hooks";
 import { useSignOut } from "../../features/auth/useSignOut";
+import { selectIncomingCount } from "../../features/friends/friendsSlice";
 import { useComposer } from "../../features/stories/composer/composerContext";
 import KapsuleMark from "../ui/KapsuleMark";
 import UserAvatar from "../ui/UserAvatar";
@@ -34,6 +37,12 @@ const schemeItems: NonNullable<MenuProps["items"]> = [
 const AppBar = () => {
   const { openCreate } = useComposer();
   const { status, user } = useAppSelector((state) => state.auth);
+  const incomingCount = useAppSelector(selectIncomingCount);
+  const navigate = useNavigate();
+  const profilePath = user ? `/u/${user._id}` : "/";
+  const friendsLabel = incomingCount
+    ? `Friends, ${incomingCount} pending ${incomingCount === 1 ? "request" : "requests"}`
+    : "Friends";
 
   const handleSignOut = useSignOut();
   const { preference, resolved, setPreference } = useColorScheme();
@@ -44,6 +53,8 @@ const AppBar = () => {
       setPreference(key.slice(SCHEME_PREFIX.length) as SchemePreference);
     } else if (key === "logout") {
       void handleSignOut();
+    } else if (key === "profile") {
+      navigate(profilePath);
     }
   };
 
@@ -86,6 +97,22 @@ const AppBar = () => {
           {user ? (
             <>
               <li>
+                <NavLink
+                  to="/friends"
+                  aria-label={friendsLabel}
+                  className={({ isActive }) =>
+                    cx(styles.navItem, isActive && styles.navItemActive)
+                  }
+                >
+                  <span className={styles.navIcon}>
+                    <Badge count={incomingCount} size="small" overflowCount={99}>
+                      <TeamOutlined className={styles.badgedIcon} />
+                    </Badge>
+                  </span>
+                  <span className={styles.navLabel}>Friends</span>
+                </NavLink>
+              </li>
+              <li>
                 <button type="button" className={styles.navItem} onClick={openCreate}>
                   <span className={styles.navIcon}>
                     <PlusSquareOutlined />
@@ -94,12 +121,19 @@ const AppBar = () => {
                 </button>
               </li>
               <li>
-                <div className={styles.navItem} title={user.username}>
+                <NavLink
+                  to={profilePath}
+                  title={user.username}
+                  aria-label={`Profile, ${user.username}`}
+                  className={({ isActive }) =>
+                    cx(styles.navItem, isActive && styles.navItemActive)
+                  }
+                >
                   <span className={styles.navIcon}>
                     <UserAvatar username={user.username} size={24} />
                   </span>
                   <span className={styles.navLabel}>{user.username}</span>
-                </div>
+                </NavLink>
               </li>
             </>
           ) : (
@@ -187,6 +221,11 @@ const AppBar = () => {
         </NavLink>
         {user ? (
           <>
+            <NavLink to="/friends" className={styles.tab} aria-label={friendsLabel}>
+              <Badge count={incomingCount} size="small" overflowCount={99}>
+                <TeamOutlined className={styles.badgedIcon} />
+              </Badge>
+            </NavLink>
             <button
               type="button"
               className={styles.tab}
@@ -201,6 +240,7 @@ const AppBar = () => {
               menu={{
                 items: [
                   { key: "user", label: user.username, disabled: true },
+                  { key: "profile", label: "Profile", icon: <UserOutlined /> },
                   { type: "divider" },
                   { type: "group", label: "Appearance", children: schemeItems },
                   { type: "divider" },
