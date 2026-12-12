@@ -180,6 +180,10 @@
   -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
+.tabbarHidden {
+  display: none;
+}
+
 .tab {
   display: inline-flex;
   flex: 1;

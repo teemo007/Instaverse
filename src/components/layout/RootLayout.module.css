@@ -19,3 +19,17 @@
 .bare {
   min-height: 100vh;
 }
+
+/* Messages fill the viewport and scroll inside their own panes. */
+.chat {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .main.chatThread {
+    padding-bottom: 0;
+  }
+}

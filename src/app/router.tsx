@@ -6,6 +6,8 @@ import RootLayout from "../components/layout/RootLayout";
 import AuthForm from "../features/auth/components/AuthForm";
 import { CheckInbox, VerifyEmail } from "../features/auth/components/EmailVerification";
 import PasswordRecovery from "../features/auth/components/PasswordRecovery";
+import Conversation from "../features/chat/components/Conversation";
+import MessagesLayout, { NoConversation } from "../features/chat/components/MessagesLayout";
 import Friends from "../features/friends/components/Friends";
 import Profile from "../features/friends/components/Profile";
 import Home from "../features/stories/components/Home";
@@ -27,6 +29,14 @@ export const router = createBrowserRouter([
           { path: "/users/:userId", element: <Profile /> },
           { path: "/u/:userId", element: <Profile /> },
           { path: "/friends", element: <Friends /> },
+          {
+            path: "/messages",
+            element: <MessagesLayout />,
+            children: [
+              { index: true, element: <NoConversation /> },
+              { path: ":conversationId", element: <Conversation /> },
+            ],
+          },
         ],
       },
     ],

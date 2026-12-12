@@ -4,6 +4,7 @@ import {
   HomeOutlined,
   LoginOutlined,
   LogoutOutlined,
+  MessageOutlined,
   MoonOutlined,
   PlusSquareOutlined,
   SunOutlined,
@@ -16,6 +17,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useColorScheme, type SchemePreference } from "../../app/colorScheme";
 import { useAppSelector } from "../../app/hooks";
 import { useSignOut } from "../../features/auth/useSignOut";
+import { selectUnreadTotal } from "../../features/chat/chatSlice";
 import { selectIncomingCount } from "../../features/friends/friendsSlice";
 import { useComposer } from "../../features/stories/composer/composerContext";
 import KapsuleMark from "../ui/KapsuleMark";
@@ -34,10 +36,20 @@ const schemeItems: NonNullable<MenuProps["items"]> = [
   { key: `${SCHEME_PREFIX}system`, label: "System", icon: <DesktopOutlined /> },
 ];
 
-const AppBar = () => {
+interface AppBarProps {
+  // An open conversation on a phone needs the space for its composer.
+  hideMobileTabbar?: boolean;
+}
+
+const unreadLabel = (count: number) =>
+  count ? `Messages, ${count} unread` : "Messages";
+
+const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
   const { openCreate } = useComposer();
   const { status, user } = useAppSelector((state) => state.auth);
   const incomingCount = useAppSelector(selectIncomingCount);
+  const unreadCount = useAppSelector(selectUnreadTotal);
+  const messagesLabel = unreadLabel(unreadCount);
   const navigate = useNavigate();
   const profilePath = user ? `/users/${user._id}` : "/";
   const friendsLabel = incomingCount
@@ -110,6 +122,22 @@ const AppBar = () => {
                     </Badge>
                   </span>
                   <span className={styles.navLabel}>Friends</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/messages"
+                  aria-label={messagesLabel}
+                  className={({ isActive }) =>
+                    cx(styles.navItem, isActive && styles.navItemActive)
+                  }
+                >
+                  <span className={styles.navIcon}>
+                    <Badge count={unreadCount} size="small" overflowCount={99}>
+                      <MessageOutlined className={styles.badgedIcon} />
+                    </Badge>
+                  </span>
+                  <span className={styles.navLabel}>Messages</span>
                 </NavLink>
               </li>
               <li>
@@ -215,7 +243,10 @@ const AppBar = () => {
         </div>
       </header>
 
-      <nav className={styles.tabbar} aria-label="Primary mobile">
+      <nav
+        className={cx(styles.tabbar, hideMobileTabbar && styles.tabbarHidden)}
+        aria-label="Primary mobile"
+      >
         <NavLink to="/" end className={styles.tab} aria-label="Home">
           {({ isActive }) => (isActive ? <HomeFilled /> : <HomeOutlined />)}
         </NavLink>
@@ -234,6 +265,11 @@ const AppBar = () => {
             >
               <PlusSquareOutlined />
             </button>
+            <NavLink to="/messages" className={styles.tab} aria-label={messagesLabel}>
+              <Badge count={unreadCount} size="small" overflowCount={99}>
+                <MessageOutlined className={styles.badgedIcon} />
+              </Badge>
+            </NavLink>
             <Dropdown
               trigger={["click"]}
               placement="topRight"

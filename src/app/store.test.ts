@@ -14,9 +14,10 @@ const session: AuthSession = {
 };
 
 describe("store", () => {
-  it("contains exactly the four domain slices", () => {
+  it("contains exactly the five domain slices", () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       "auth",
+      "chat",
       "comments",
       "friends",
       "stories",
@@ -40,5 +41,6 @@ describe("store", () => {
     expect(stateAfterExpiry.stories).toBe(stateBeforeExpiry.stories);
     expect(stateAfterExpiry.comments).toBe(stateBeforeExpiry.comments);
     expect(stateAfterExpiry.friends.status).toBe("idle");
+    expect(stateAfterExpiry.chat.inboxStatus).toBe("idle");
   });
 });

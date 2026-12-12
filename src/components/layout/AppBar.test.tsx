@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { authReducer } from "../../features/auth/authSlice";
 import { signOutRequest } from "../../features/auth/authApi";
+import { chatReducer, type ChatState } from "../../features/chat/chatSlice";
 import { friendsReducer } from "../../features/friends/friendsSlice";
 import { ComposerContext } from "../../features/stories/composer/composerContext";
 import AppBar from "./AppBar";
@@ -44,10 +45,27 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderSignedIn = (incoming: { id: string; username: string }[] = []) => {
+const chatWithUnread = (counts: number[]): ChatState => ({
+  inbox: counts.map((unreadCount, index) => ({
+    id: `c${index}`,
+    peerId: `p${index}`,
+    lastMessage: null,
+    unreadCount,
+  })),
+  inboxStatus: "succeeded",
+  inboxError: null,
+  inboxRequestId: null,
+  threads: {},
+});
+
+const renderSignedIn = (
+  incoming: { id: string; username: string }[] = [],
+  unread: number[] = [],
+) => {
   const store = configureStore({
-    reducer: { auth: authReducer, friends: friendsReducer },
+    reducer: { auth: authReducer, friends: friendsReducer, chat: chatReducer },
     preloadedState: {
+      chat: chatWithUnread(unread),
       friends: {
         friends: [],
         incoming,
@@ -147,5 +165,14 @@ describe("AppBar friends", () => {
       "/users/user-1",
     );
     expect(screen.getAllByRole("link", { name: "Friends" })).toHaveLength(2);
+  });
+});
+
+describe("AppBar messages", () => {
+  it("links to messages with the total unread count", () => {
+    renderSignedIn([], [2, 0, 3]);
+    const links = screen.getAllByRole("link", { name: "Messages, 5 unread" });
+    expect(links).toHaveLength(2);
+    links.forEach((link) => expect(link).toHaveAttribute("href", "/messages"));
   });
 });
