@@ -42,7 +42,8 @@ uniform resend responses regardless of account existence.
 
 ## Local development
 
-Requires Node.js 20.9+, the API on `http://localhost:5001`, and a Google Web
+Requires Node.js 24.15 or later in the Node 24 release line, the API on
+`http://localhost:5001`, and a Google Web
 OAuth client ID if Google sign-in is enabled.
 
 ```bash
@@ -70,6 +71,11 @@ URL.
 | `npm run typecheck` | Check TypeScript |
 | `npm run lint` | Run ESLint with zero warnings |
 | `npm run build` | Type-check and build `dist/` |
+
+GitHub Actions runs these checks on pull requests to `main` and pushes to
+`main`. It verifies that Vite creates `dist/index.html` and runs
+`npm audit --audit-level=high` against the dependency lockfile. Use Node.js 24
+and `npm ci` to reproduce the CI environment locally.
 
 ## Password recovery
 
