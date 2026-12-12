@@ -2,6 +2,7 @@ import {
   CheckOutlined,
   DownOutlined,
   EllipsisOutlined,
+  MessageOutlined,
   StopOutlined,
   UserAddOutlined,
 } from "@ant-design/icons";
@@ -10,6 +11,7 @@ import { useState, type ReactNode } from "react";
 
 import type { AppError } from "../../../api/api.types";
 import { useAppDispatch } from "../../../app/hooks";
+import { useOpenConversation } from "../../chat/useChatSync";
 import { performFriendAction } from "../friendsSlice";
 import type { FriendAction, Relationship } from "../friends.types";
 
@@ -49,6 +51,7 @@ const FriendButton = ({
   const dispatch = useAppDispatch();
   const [modal, modalContext] = Modal.useModal();
   const [busy, setBusy] = useState<FriendAction | null>(null);
+  const { open: openConversation, openingId } = useOpenConversation();
 
   const run = async (action: FriendAction): Promise<void> => {
     setBusy(action);
@@ -160,14 +163,25 @@ const FriendButton = ({
         { key: "remove", label: "Remove friend", danger: true, onClick: confirmRemove },
       ];
       primary = (
-        <Dropdown trigger={["click"]} menu={{ items }}>
-          <Button size={size} icon={<CheckOutlined />} loading={busy === "remove"}>
-            <Space size={4}>
-              Friends
-              <DownOutlined />
-            </Space>
+        <>
+          <Button
+            type="primary"
+            size={size}
+            icon={<MessageOutlined />}
+            loading={openingId === userId}
+            onClick={() => void openConversation(userId, username)}
+          >
+            Message
           </Button>
-        </Dropdown>
+          <Dropdown trigger={["click"]} menu={{ items }}>
+            <Button size={size} icon={<CheckOutlined />} loading={busy === "remove"}>
+              <Space size={4}>
+                Friends
+                <DownOutlined />
+              </Space>
+            </Button>
+          </Dropdown>
+        </>
       );
       break;
     }

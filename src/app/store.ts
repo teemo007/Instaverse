@@ -5,16 +5,20 @@ import {
   registerUnauthorizedHandler,
 } from "../api/client";
 import { authReducer, sessionExpired } from "../features/auth/authSlice";
+import { chatMiddleware } from "../features/chat/chatMiddleware";
+import { chatReducer } from "../features/chat/chatSlice";
 import { commentsReducer } from "../features/comments/commentsSlice";
 import { friendsReducer } from "../features/friends/friendsSlice";
 import { storiesReducer } from "../features/stories/storiesSlice";
 
 export const store = configureStore({
+  middleware: getDefault => getDefault().concat(chatMiddleware),
   reducer: {
     auth: authReducer,
     stories: storiesReducer,
     comments: commentsReducer,
     friends: friendsReducer,
+    chat: chatReducer,
   },
 });
 
