@@ -43,6 +43,7 @@
   overflow: hidden;
   color: inherit;
   font-weight: 600;
+  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -52,9 +53,11 @@ a.username:hover {
   text-decoration: underline;
 }
 
+/* The avatar's letter is link text; keep it from being underlined. */
 .avatarLink {
   display: inline-flex;
   flex-shrink: 0;
+  text-decoration: none;
 }
 
 .dot,
