@@ -7,6 +7,17 @@ export const fetchStoriesRequest = async (): Promise<Story[]> => {
   return data;
 };
 
+export const fetchStoryRequest = async (
+  storyId: string,
+  signal?: AbortSignal,
+): Promise<Story> => {
+  const { data } = await apiClient.get<Story>(
+    `/stories/${encodeURIComponent(storyId)}`,
+    { signal },
+  );
+  return data;
+};
+
 export const createStoryRequest = async (
   story: StoryInput,
 ): Promise<Story> => {
