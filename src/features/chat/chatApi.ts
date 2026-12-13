@@ -3,6 +3,7 @@ import type {
   ChatMessage,
   ConversationSummary,
   MessagePage,
+  SendBody,
 } from "./chat.types";
 
 // Conversation ids join two user ids with ":", so they are always encoded.
@@ -15,7 +16,7 @@ export const fetchInboxRequest = async (signal?: AbortSignal): Promise<Conversat
 };
 
 export const openConversationRequest = async (peerId: string, signal?: AbortSignal): Promise<string> => {
-  const { data } = await apiClient.post<{ id: string }>("/conversations", { peerId }, { signal });
+  const { data } = await apiClient.post<{ id: string }>("/conversations", { peerId }, { signal, timeout: SEND_TIMEOUT_MS });
   return data.id;
 };
 
@@ -40,7 +41,7 @@ export const fetchMessagesRequest = async (
 
 export const sendMessageRequest = async (
   id: string,
-  body: { clientMessageId: string; text: string },
+  body: SendBody,
   signal?: AbortSignal,
 ): Promise<ChatMessage> => {
   const { data } = await apiClient.post<ChatMessage>(

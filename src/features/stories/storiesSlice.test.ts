@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import type { RootState } from "../../app/store";
+import { userUpdated } from "../auth/authSlice";
 import {
   createStory,
   deleteStory,
   fetchStories,
+  fetchStory,
+  initialCurrentStory,
   likeStory,
+  selectStoryById,
   storiesReducer,
   updateStory,
   type StoriesState,
@@ -44,6 +49,12 @@ const stateWithStories = (...items: Story[]): StoriesState => ({
   items,
   status: "idle",
   error: null,
+  current: initialCurrentStory,
+});
+
+const withCurrent = (state: StoriesState, item: Story): StoriesState => ({
+  ...state,
+  current: { id: item._id, item, status: "succeeded", error: null },
 });
 
 describe("storiesSlice", () => {
@@ -52,12 +63,14 @@ describe("storiesSlice", () => {
       items: [firstStory],
       status: "failed",
       error: { message: "Old failure", status: 500 },
+      current: initialCurrentStory,
     };
 
     expect(storiesReducer(state, fetchStories.pending("request-1"))).toEqual({
       items: [firstStory],
       status: "loading",
       error: null,
+      current: initialCurrentStory,
     });
   });
 
@@ -71,6 +84,7 @@ describe("storiesSlice", () => {
       items: [secondStory],
       status: "succeeded",
       error: null,
+      current: initialCurrentStory,
     });
   });
 
@@ -129,5 +143,87 @@ describe("storiesSlice", () => {
 
     expect(nextState.status).toBe("failed");
     expect(nextState.error).toEqual(error);
+  });
+});
+
+describe("a post opened from a link", () => {
+  it("loads into the current post without touching the feed status", () => {
+    let state = storiesReducer(stateWithStories(), fetchStory.pending("request-1", secondStory._id));
+    expect(state.current).toEqual({ id: secondStory._id, item: null, status: "loading", error: null });
+
+    state = storiesReducer(state, fetchStory.fulfilled(secondStory, "request-1", secondStory._id));
+    expect(state.current).toEqual({ id: secondStory._id, item: secondStory, status: "succeeded", error: null });
+    expect(state.items).toEqual([]);
+    expect(state.status).toBe("idle");
+  });
+
+  it("refreshes the feed's copy of the loaded post", () => {
+    const fresh = { ...firstStory, likes: ["user-2"] };
+    const state = storiesReducer(
+      storiesReducer(stateWithStories(firstStory, secondStory), fetchStory.pending("request-1", firstStory._id)),
+      fetchStory.fulfilled(fresh, "request-1", firstStory._id),
+    );
+
+    expect(state.items).toEqual([fresh, secondStory]);
+  });
+
+  it("ignores an answer for a post the page already left", () => {
+    let state = storiesReducer(stateWithStories(), fetchStory.pending("request-1", firstStory._id));
+    state = storiesReducer(state, fetchStory.pending("request-2", secondStory._id));
+    state = storiesReducer(state, fetchStory.fulfilled(firstStory, "request-1", firstStory._id));
+    state = storiesReducer(
+      state,
+      fetchStory.rejected(new Error("Rejected"), "request-1", firstStory._id, { message: "Gone", status: 404 }),
+    );
+
+    expect(state.current).toEqual({ id: secondStory._id, item: null, status: "loading", error: null });
+  });
+
+  it("ignores an aborted request and stores other failures", () => {
+    const pending = storiesReducer(stateWithStories(), fetchStory.pending("request-1", firstStory._id));
+    const aborted = fetchStory.rejected(
+      Object.assign(new Error("Aborted"), { name: "AbortError" }), "request-1", firstStory._id,
+    );
+    expect(aborted.meta.aborted).toBe(true);
+    expect(storiesReducer(pending, aborted)).toEqual(pending);
+
+    const error = { message: "Story not found.", status: 404 };
+    const failed = storiesReducer(
+      pending,
+      fetchStory.rejected(new Error("Rejected"), "request-1", firstStory._id, error),
+    );
+    expect(failed.current).toEqual({ id: firstStory._id, item: null, status: "failed", error });
+  });
+
+  it("applies likes, edits, avatars and deletion to the current post", () => {
+    let state = withCurrent(stateWithStories(), secondStory);
+    const liked = { ...secondStory, likes: [] };
+    state = storiesReducer(state, likeStory.fulfilled(liked, "request-1", secondStory._id));
+    expect(state.current.item).toEqual(liked);
+
+    const edited = { ...liked, caption: "Edited" };
+    state = storiesReducer(
+      state,
+      updateStory.fulfilled(edited, "request-2", { storyId: secondStory._id, story: storyInput }),
+    );
+    expect(state.current.item).toEqual(edited);
+
+    state = storiesReducer(
+      state,
+      userUpdated({ _id: "user-2", username: "sora", email: "sora@example.com", avatar: "https://example.com/a.jpg" }),
+    );
+    expect(state.current.item?.avatar).toBe("https://example.com/a.jpg");
+
+    state = storiesReducer(state, deleteStory.fulfilled(secondStory._id, "request-3", secondStory._id));
+    expect(state.current.item).toBeNull();
+  });
+
+  it("finds a post in the feed or the current post", () => {
+    const root = (stories: StoriesState) => ({ stories }) as RootState;
+    const state = withCurrent(stateWithStories(firstStory), secondStory);
+
+    expect(selectStoryById(root(state), firstStory._id)).toEqual(firstStory);
+    expect(selectStoryById(root(state), secondStory._id)).toEqual(secondStory);
+    expect(selectStoryById(root(state), "story-3")).toBeUndefined();
   });
 });

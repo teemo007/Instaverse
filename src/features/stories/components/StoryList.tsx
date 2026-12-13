@@ -7,7 +7,7 @@ import { fetchStories } from "../storiesSlice";
 import Story from "./Story";
 import styles from "./StoryList.module.css";
 
-const SkeletonPost = () => (
+export const SkeletonPost = () => (
   <div className={styles.skeleton} aria-hidden="true">
     <div className={styles.skeletonHeader}>
       <div className={styles.skeletonCircle} />

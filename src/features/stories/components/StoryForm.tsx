@@ -6,7 +6,7 @@ import { normalizeApiError } from "../../../api/errors";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
 import { IMAGE_ACCEPT, uploadStoryImage, validateImageFile } from "../images";
-import { createStory, updateStory } from "../storiesSlice";
+import { createStory, selectStoryById, updateStory } from "../storiesSlice";
 import type { StoryInput } from "../story.types";
 import styles from "./StoryForm.module.css";
 import type { StoryFormProps } from "./StoryForm.types";
@@ -20,8 +20,9 @@ interface SavedImage {
 
 const StoryForm = ({ open, editId, onClose }: StoryFormProps) => {
   const dispatch = useAppDispatch();
+  // The post may be open from a link without being in the feed.
   const story = useAppSelector((state) =>
-    editId ? state.stories.items.find((item) => item._id === editId) ?? null : null,
+    editId ? selectStoryById(state, editId) ?? null : null,
   );
   const user = useAppSelector((state) => state.auth.user);
   const [caption, setCaption] = useState("");

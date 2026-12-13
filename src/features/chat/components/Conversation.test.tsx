@@ -143,3 +143,18 @@ describe("Conversation history", () => {
     vi.unstubAllGlobals();
   });
 });
+
+it("links available post cards and replaces deleted ones without losing text messages", async () => {
+  vi.mocked(fetchMessagesRequest).mockResolvedValue([
+    at(1),
+    { ...at(2), type: "post", storyId: "story-id", post: {
+      image: "photo.jpg", username: "Maya", caption: "On the coast",
+    } },
+    { ...at(3), type: "post", storyId: "removed", post: null },
+  ]);
+  renderThread();
+  expect(await screen.findByText("On the coast")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /View post by Maya/ })).toHaveAttribute("href", "/p/story-id");
+  expect(screen.getByText("Post unavailable").closest("a")).toBeNull();
+  expect(screen.getByText("message 1")).toBeInTheDocument();
+});
