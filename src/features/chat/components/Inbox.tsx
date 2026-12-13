@@ -25,8 +25,9 @@ const InboxRow = ({ row, peer }: { row: ConversationSummary; peer: PublicUser | 
   const name = username ?? "…";
   const last = row.lastMessage;
   const unread = row.unreadCount;
+  const summary = last?.type === "post" ? "Shared a post" : last?.text;
   const preview = last
-    ? `${last.sender === viewerId ? "You: " : ""}${last.text}`
+    ? `${last.sender === viewerId ? "You: " : ""}${summary}`
     : "No messages yet";
   const label = unread
     ? `${name}, ${unread} unread ${unread === 1 ? "message" : "messages"}`

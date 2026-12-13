@@ -20,9 +20,10 @@ import CommentsModal from "../../comments/components/Comment";
 import { useComposer } from "../composer/composerContext";
 import { parseTags, shortTime } from "../format";
 import { getStoryImageUrl } from "../images";
-import { postPath, sharePost } from "../share";
+import { copyLink, postPath, postUrl, sharePost } from "../share";
 import { deleteStory, likeStory } from "../storiesSlice";
 import type { Story as StoryModel } from "../story.types";
+import SharePostModal from "./SharePostModal";
 import styles from "./Story.module.css";
 
 const LONG_CAPTION = 125;
@@ -71,6 +72,7 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
   );
   const liking = useRef(false);
   const sharing = useRef(false);
+  const [shareViewer, setShareViewer] = useState<string | null>(null);
 
   const isLiked = user ? likes.includes(user._id) : false;
   const isOwner = user?._id === userId;
@@ -81,6 +83,7 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
   useEffect(() => {
     if (!user) {
       setCommentsOpen(false);
+      setShareViewer(null);
       return;
     }
     void dispatch(fetchComments(_id));
@@ -150,11 +153,11 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
     });
   };
 
-  const share = async (): Promise<void> => {
+  const share = async (copyOnly = false): Promise<void> => {
     if (sharing.current) return;
     sharing.current = true;
     try {
-      const outcome = await sharePost(_id, username);
+      const outcome = copyOnly ? await copyLink(postUrl(_id)) : await sharePost(_id, username);
       if (outcome === "copied") void message.success("Link copied");
       if (outcome === "failed") void message.error("Couldn't copy the link.");
     } finally {
@@ -257,7 +260,7 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
           type="button"
           className={styles.action}
           aria-label="Share"
-          onClick={() => void share()}
+          onClick={() => user ? setShareViewer(user._id) : void share()}
         >
           <SendOutlined className={styles.shareIcon} />
         </button>
@@ -307,6 +310,14 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
         ) : null}
       </div>
 
+      {user && shareViewer === user._id ? (
+        <SharePostModal
+          key={_id}
+          storyId={_id}
+          onClose={() => setShareViewer(null)}
+          onExternal={share}
+        />
+      ) : null}
       {user ? (
         <CommentsModal
           open={commentsOpen}

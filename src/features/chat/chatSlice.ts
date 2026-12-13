@@ -17,6 +17,7 @@ import type {
   ChatMessage,
   ConversationSummary,
   PendingMessage,
+  SendBody,
 } from "./chat.types";
 
 export const MAX_MESSAGE_LENGTH = 2000;
@@ -161,25 +162,24 @@ export const loadOlderMessages = createAsyncThunk<SyncResult, string, ThunkConfi
   },
 );
 
-export interface SendMessageArgs {
-  conversationId: string;
-  clientMessageId: string;
-  text: string;
-  createdAt: string;
-}
+export type SendMessageArgs = { conversationId: string; createdAt: string } & SendBody;
 
 export const sendMessage = createAsyncThunk<ChatMessage, SendMessageArgs, ThunkConfig>(
   "chat/sendMessage",
-  async ({ conversationId, clientMessageId, text }, { rejectWithValue, requestId, signal }) => {
+  async (args, { rejectWithValue, requestId, signal }) => {
     try {
-      return await sendMessageRequest(conversationId, { clientMessageId, text }, chatSignal(requestId, signal));
+      const { clientMessageId, conversationId } = args;
+      const body: SendBody = args.type === "post"
+        ? { clientMessageId, type: "post", storyId: args.storyId }
+        : { clientMessageId, text: args.text };
+      return await sendMessageRequest(conversationId, body, chatSignal(requestId, signal));
     } catch (error) {
       return rejectWithValue(reject(error));
     }
   },
 );
 
-const randomId = (): string => {
+export const newMessageId = (): string => {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -189,9 +189,19 @@ export const sendNewMessage = (conversationId: string, text: string) =>
   sendMessage({
     conversationId,
     text,
-    clientMessageId: randomId(),
+    clientMessageId: newMessageId(),
     createdAt: new Date().toISOString(),
   });
+
+export const shareWithFriend = (peerId: string, storyId: string, clientMessageId: string) =>
+  async (dispatch: AppDispatch, getState: () => RootState) => {
+    const session = getState().auth.csrfToken;
+    const conversationId = await dispatch(openConversation(peerId)).unwrap();
+    if (!session || getState().auth.csrfToken !== session) throw new Error("Session changed.");
+    return dispatch(sendMessage({
+      conversationId, clientMessageId, storyId, type: "post", createdAt: new Date().toISOString(),
+    })).unwrap();
+  };
 
 // The server treats the same id and text as one message, so a retry after a
 // lost response cannot create a duplicate.
@@ -267,6 +277,7 @@ const mergeMessages = (
   const row = state.inbox.find((item) => item.id === conversationId);
   if (row && newest && (!row.lastMessage || newest.sequence > row.lastMessage.sequence)) {
     row.lastMessage = {
+      type: newest.type,
       sequence: newest.sequence,
       sender: newest.sender,
       text: newest.text,
@@ -288,7 +299,15 @@ const chatSlice = createSlice({
     resetChat: () => initialState,
     revokeThread: (state, action: PayloadAction<string>) => makeUnavailable(state, action.payload),
     reopenThread: (state, action: PayloadAction<string>) => {
-      if (state.threads[action.payload]?.unavailable) delete state.threads[action.payload];
+      const thread = state.threads[action.payload];
+      if (thread?.unavailable) delete state.threads[action.payload];
+      else if (thread?.messages.some(message => message.type === "post")) {
+        // Incremental polling cannot see edits or deletions of older cards.
+        thread.messages = [];
+        thread.syncedThrough = null;
+        thread.status = "idle";
+        thread.hasOlder = false;
+      }
     },
     discardMessage: (
       state,
@@ -390,6 +409,8 @@ const chatSlice = createSlice({
         thread.olderError = error;
       })
       .addCase(sendMessage.pending, (state, action) => {
+        // The share panel owns progress and retries for each recipient.
+        if (action.meta.arg.type === "post") return;
         const { conversationId, clientMessageId, text, createdAt } = action.meta.arg;
         const thread = threadOf(state, conversationId);
         const existing = thread.pending.find((item) => item.clientMessageId === clientMessageId);
