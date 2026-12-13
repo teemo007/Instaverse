@@ -217,7 +217,7 @@ const StoryForm = ({ open, editId, onClose }: StoryFormProps) => {
           <div className={styles.details}>
             {user ? (
               <div className={styles.author}>
-                <UserAvatar username={user.username} size={28} />
+                <UserAvatar username={user.username} src={user.avatar} size={28} />
                 {user.username}
               </div>
             ) : null}

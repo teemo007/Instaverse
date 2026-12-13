@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import styles from "./UserAvatar.module.css";
 
 const palette = [
@@ -16,15 +18,39 @@ const colorsFor = (name: string): readonly [string, string] => {
   return palette[Math.abs(hash) % palette.length];
 };
 
+// ImageKit resizes on the fly; ask for 2x so the photo stays sharp on retina screens.
+const avatarImageUrl = (src: string, size: number): string => {
+  if (!src.startsWith("https://")) return src;
+  const url = new URL(src);
+  const pixels = Math.ceil(size * 2);
+  url.searchParams.set("tr", `w-${pixels},h-${pixels},c-at_max,f-auto,q-85`);
+  return url.toString();
+};
+
 interface UserAvatarProps {
   username: string;
+  src?: string | null;
   size?: number;
   ring?: boolean;
 }
 
-const UserAvatar = ({ username, size = 32, ring = false }: UserAvatarProps) => {
+const UserAvatar = ({ username, src, size = 32, ring = false }: UserAvatarProps) => {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [from, to] = colorsFor(username);
-  const avatar = (
+  const avatar = src && src !== failedSrc ? (
+    <img
+      className={`${styles.avatar} ${styles.photo}`}
+      src={avatarImageUrl(src, size)}
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size }}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      onError={() => setFailedSrc(src)}
+    />
+  ) : (
     <span
       className={styles.avatar}
       aria-hidden="true"

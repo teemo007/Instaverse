@@ -158,7 +158,7 @@ const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
                   }
                 >
                   <span className={styles.navIcon}>
-                    <UserAvatar username={user.username} size={24} />
+                    <UserAvatar username={user.username} src={user.avatar} size={24} />
                   </span>
                   <span className={styles.navLabel}>{user.username}</span>
                 </NavLink>
@@ -293,7 +293,7 @@ const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
               }}
             >
               <button type="button" className={styles.tab} aria-label="Account">
-                <UserAvatar username={user.username} size={26} />
+                <UserAvatar username={user.username} src={user.avatar} size={26} />
               </button>
             </Dropdown>
           </>

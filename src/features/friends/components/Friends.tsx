@@ -21,7 +21,7 @@ const SEARCH_MAX_LENGTH = 50;
 const UserRow = ({ user, relationship }: { user: PublicUser; relationship: Relationship }) => (
   <li className={styles.row}>
     <Link to={`/users/${user.id}`} className={styles.person}>
-      <UserAvatar username={user.username} size={44} />
+      <UserAvatar username={user.username} src={user.avatar} size={44} />
       <span className={styles.name}>{user.username}</span>
     </Link>
     <FriendButton

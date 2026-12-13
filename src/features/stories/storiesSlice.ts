@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 import type { AppError, AsyncStatus } from "../../api/api.types";
 import { normalizeApiError } from "../../api/errors";
+import { userUpdated } from "../auth/authSlice";
 import {
   createStoryRequest,
   deleteStoryRequest,
@@ -171,6 +172,13 @@ const storiesSlice = createSlice({
       .addCase(likeStory.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload ?? normalizeApiError(action.error);
+      })
+      // The feed shows the author's live avatar, so a new one shows on old posts.
+      .addCase(userUpdated, (state, action) => {
+        const { _id, avatar } = action.payload;
+        for (const story of state.items) {
+          if (story.userId === _id) story.avatar = avatar;
+        }
       });
   },
 });

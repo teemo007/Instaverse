@@ -27,7 +27,7 @@ const CommentItem = ({ comment, comments, onReply }: CommentItemProps) => {
 
   return (
     <li className={styles.item}>
-      <UserAvatar username={username} size={32} />
+      <UserAvatar username={username} src={comment.user_id?.avatar} size={32} />
       <div className={styles.itemBody}>
         <p
           className={`${styles.text} ${
@@ -63,7 +63,7 @@ const CommentItem = ({ comment, comments, onReply }: CommentItemProps) => {
 };
 
 const CommentsModal = ({ open, onClose, story }: CommentsModalProps) => {
-  const { _id: storyId, username: storyOwner, caption, image, imageFileId, tags, postDate } =
+  const { _id: storyId, username: storyOwner, avatar: ownerAvatar, caption, image, imageFileId, tags, postDate } =
     story;
   const dispatch = useAppDispatch();
   const comments = useAppSelector((state) => state.comments.byStoryId[storyId] ?? []);
@@ -133,14 +133,14 @@ const CommentsModal = ({ open, onClose, story }: CommentsModalProps) => {
 
         <section className={styles.panel} aria-label="Comments">
           <header className={styles.panelHeader}>
-            <UserAvatar username={storyOwner} size={32} ring />
+            <UserAvatar username={storyOwner} src={ownerAvatar} size={32} ring />
             {storyOwner}
           </header>
 
           <div className={styles.list}>
             <ul style={{ listStyle: "none" }}>
               <li className={`${styles.item} ${styles.captionItem}`}>
-                <UserAvatar username={storyOwner} size={32} />
+                <UserAvatar username={storyOwner} src={ownerAvatar} size={32} />
                 <div className={styles.itemBody}>
                   <p className={styles.text}>
                     <span className={styles.user}>{storyOwner}</span>

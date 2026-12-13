@@ -32,7 +32,7 @@ const Home = () => {
           {user ? (
             <>
               <div className={styles.account}>
-                <UserAvatar username={user.username} size={44} ring />
+                <UserAvatar username={user.username} src={user.avatar} size={44} ring />
                 <div className={styles.accountText}>
                   <div className={styles.accountName}>{user.username}</div>
                   <div className={styles.accountMeta}>{user.email}</div>
@@ -51,7 +51,7 @@ const Home = () => {
                 className={styles.composePrompt}
                 onClick={openCreate}
               >
-                <UserAvatar username={user.username} size={32} />
+                <UserAvatar username={user.username} src={user.avatar} size={32} />
                 What&apos;s your moment today, {user.username}?
               </button>
             </>

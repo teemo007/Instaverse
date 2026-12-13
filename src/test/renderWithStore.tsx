@@ -5,15 +5,15 @@ import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 
-import { authReducer } from "../features/auth/authSlice";
+import { authReducer, type AuthState } from "../features/auth/authSlice";
 import { chatMiddleware } from "../features/chat/chatMiddleware";
 import { chatReducer, type ChatState } from "../features/chat/chatSlice";
 import { friendsReducer, type FriendsState } from "../features/friends/friendsSlice";
 
-export const signedInAuth = {
+export const signedInAuth: AuthState = {
   user: { _id: "me", username: "Me", email: "me@example.com" },
   csrfToken: "csrf",
-  status: "succeeded" as const,
+  status: "succeeded",
   initialized: true,
   error: null,
 };
@@ -51,7 +51,7 @@ export const renderWithStore = (
     chat = chatReducer(undefined, { type: "test/init" }),
     path = "/",
     auth = signedInAuth,
-  }: { friends?: FriendsState; chat?: ChatState; path?: string; auth?: typeof signedInAuth } = {},
+  }: { friends?: FriendsState; chat?: ChatState; path?: string; auth?: AuthState } = {},
 ) => {
   const store = configureStore({
     reducer: { auth: authReducer, friends: friendsReducer, chat: chatReducer },
