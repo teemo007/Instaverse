@@ -1,6 +1,7 @@
 export interface PublicUser {
   id: string;
   username: string;
+  avatar?: string;
 }
 
 // "blocked" means the viewer blocked this user. A block set only by the other

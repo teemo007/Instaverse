@@ -19,6 +19,7 @@ import {
   sendNewMessage,
   syncThread,
 } from "../chatSlice";
+import type { PublicUser } from "../../friends/friends.types";
 import type { ChatMessage, PendingMessage } from "../chat.types";
 import Composer from "./Composer";
 import styles from "./Messages.module.css";
@@ -104,12 +105,12 @@ const buildItems = (
   return items;
 };
 
-const usePeerName = (peerId: string): string | null => {
+const usePeer = (peerId: string): PublicUser | null => {
   const friendsLoaded = useAppSelector((state) => state.friends.status === "succeeded");
   const listed = useAppSelector(
-    (state) => state.friends.friends.find((friend) => friend.id === peerId)?.username,
+    (state) => state.friends.friends.find((friend) => friend.id === peerId),
   );
-  const [fetched, setFetched] = useState<string | null>(null);
+  const [fetched, setFetched] = useState<PublicUser | null>(null);
 
   // Former friends drop out of the list, so ask the profile endpoint.
   useEffect(() => {
@@ -117,7 +118,7 @@ const usePeerName = (peerId: string): string | null => {
     let current = true;
     fetchProfileRequest(peerId)
       .then((profile) => {
-        if (current) setFetched(profile.username);
+        if (current) setFetched({ id: profile.id, username: profile.username, avatar: profile.avatar });
       })
       .catch(() => undefined);
     return () => {
@@ -137,7 +138,8 @@ const Thread = ({ conversationId, peerId }: ThreadProps) => {
   const dispatch = useAppDispatch();
   const viewerId = useAppSelector((state) => state.auth.user?._id);
   const thread = useAppSelector((state) => selectThread(state, conversationId));
-  const peerName = usePeerName(peerId);
+  const peer = usePeer(peerId);
+  const peerName = peer?.username ?? null;
   const displayName = peerName ?? "…";
 
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -279,7 +281,7 @@ const Thread = ({ conversationId, peerId }: ThreadProps) => {
           <ArrowLeftOutlined />
         </Link>
         <Link to={`/u/${peerId}`} className={styles.peer}>
-          <UserAvatar username={peerName ?? "?"} size={36} />
+          <UserAvatar username={peerName ?? "?"} src={peer?.avatar} size={36} />
           <span className={styles.peerName}>{displayName}</span>
         </Link>
       </header>
@@ -321,7 +323,7 @@ const Thread = ({ conversationId, peerId }: ThreadProps) => {
             </div>
             {items.length === 0 && !thread.unavailable ? (
               <div className={styles.threadEmpty}>
-                <UserAvatar username={peerName ?? "?"} size={72} />
+                <UserAvatar username={peerName ?? "?"} src={peer?.avatar} size={72} />
                 <p className={styles.emptyTitle}>{displayName}</p>
                 <p className={styles.emptyText}>Say hi to start the conversation.</p>
               </div>

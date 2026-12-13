@@ -3,6 +3,8 @@ export interface Story {
   caption: string;
   username: string;
   userId: string;
+  // The author's current avatar, read live by the API.
+  avatar?: string;
   image: string;
   imageFileId?: string;
   imageWidth?: number;

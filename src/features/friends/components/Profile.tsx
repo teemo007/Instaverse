@@ -7,6 +7,7 @@ import type { AppError } from "../../../api/api.types";
 import { normalizeApiError } from "../../../api/errors";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
+import AvatarEditor from "../../avatar/components/AvatarEditor";
 import Story from "../../stories/components/Story";
 import { getStoryImageUrl } from "../../stories/images";
 import { fetchStories } from "../../stories/storiesSlice";
@@ -35,6 +36,7 @@ const UserProfile = ({ userId }: { userId: string }) => {
   const stories = useAppSelector((root) => root.stories);
   const listsLoaded = useAppSelector((root) => root.friends.status === "succeeded");
   const listRelationship = useAppSelector((root) => selectRelationship(root, userId));
+  const viewer = useAppSelector((root) => root.auth.user);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -102,7 +104,12 @@ const UserProfile = ({ userId }: { userId: string }) => {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <UserAvatar username={profile.username} size={88} ring />
+        {relationship === "self" && viewer?._id === profile.id ? (
+          // Read from the session so a change shows without reloading the profile.
+          <AvatarEditor username={viewer.username} avatar={viewer.avatar} size={88} />
+        ) : (
+          <UserAvatar username={profile.username} src={profile.avatar} size={88} ring />
+        )}
         <div className={styles.identity}>
           <h1 className={styles.username}>{profile.username}</h1>
           <p className={styles.meta}>

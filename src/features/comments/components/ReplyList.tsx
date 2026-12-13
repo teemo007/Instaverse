@@ -32,7 +32,7 @@ const ReplyList = ({ comments, rootComment, setReplyTarget }: ReplyListProps) =>
             const username = reply.user_id?.username ?? "Unknown";
             return (
               <li key={reply._id} className={styles.item}>
-                <UserAvatar username={username} size={24} />
+                <UserAvatar username={username} src={reply.user_id?.avatar} size={24} />
                 <div className={styles.body}>
                   <p className={styles.text}>
                     <span className={styles.user}>{username}</span>

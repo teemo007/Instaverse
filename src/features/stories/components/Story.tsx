@@ -37,6 +37,7 @@ const Story = (story: StoryModel) => {
     likes,
     username,
     userId,
+    avatar,
     tags,
     postDate,
     _id,
@@ -134,7 +135,7 @@ const Story = (story: StoryModel) => {
       {modalContext}
       <header className={styles.header}>
         <Link to={`/users/${userId}`} className={styles.avatarLink} aria-hidden="true" tabIndex={-1}>
-          <UserAvatar username={username} size={32} ring />
+          <UserAvatar username={username} src={avatar} size={32} ring />
         </Link>
         <div className={styles.author}>
           <Link to={`/users/${userId}`} className={styles.username}>{username}</Link>

@@ -153,6 +153,10 @@ const authSlice = createSlice({
       state.error = null;
     },
     sessionExpired: clearSession,
+    // The account changed outside sign-in, such as a new avatar.
+    userUpdated: (state, action: PayloadAction<AuthUser>) => {
+      if (state.user?._id === action.payload._id) state.user = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -226,5 +230,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearAuthError, sessionExpired } = authSlice.actions;
+export const { clearAuthError, sessionExpired, userUpdated } = authSlice.actions;
 export const authReducer = authSlice.reducer;

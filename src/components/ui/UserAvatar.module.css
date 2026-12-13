@@ -25,3 +25,9 @@
   text-transform: uppercase;
   user-select: none;
 }
+
+.photo {
+  display: block;
+  object-fit: cover;
+  background: var(--surface-muted, #f1f1f1);
+}

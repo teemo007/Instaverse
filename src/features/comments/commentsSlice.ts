@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 import type { AppError, AsyncStatus } from "../../api/api.types";
 import { normalizeApiError } from "../../api/errors";
+import { userUpdated } from "../auth/authSlice";
 import {
   addCommentRequest,
   addReplyRequest,
@@ -143,6 +144,14 @@ const commentsSlice = createSlice({
           action.meta.arg.storyId,
           action.payload ?? normalizeApiError(action.error),
         );
+      })
+      .addCase(userUpdated, (state, action) => {
+        const { _id, avatar } = action.payload;
+        for (const comments of Object.values(state.byStoryId)) {
+          for (const comment of comments) {
+            if (comment.user_id?._id === _id) comment.user_id.avatar = avatar;
+          }
+        }
       });
   },
 });

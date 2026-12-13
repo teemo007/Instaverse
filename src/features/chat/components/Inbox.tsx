@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
 import { shortTime } from "../../stories/format";
 import { conversationPath, fetchInbox } from "../chatSlice";
+import type { PublicUser } from "../../friends/friends.types";
 import type { ConversationSummary } from "../chat.types";
 import { useOpenConversation } from "../useChatSync";
 import styles from "./Messages.module.css";
@@ -18,7 +19,8 @@ const newestFirst = (a: ConversationSummary, b: ConversationSummary) => {
   return b.lastMessage.createdAt.localeCompare(a.lastMessage.createdAt);
 };
 
-const InboxRow = ({ row, username }: { row: ConversationSummary; username: string | undefined }) => {
+const InboxRow = ({ row, peer }: { row: ConversationSummary; peer: PublicUser | undefined }) => {
+  const username = peer?.username;
   const viewerId = useAppSelector((state) => state.auth.user?._id);
   const name = username ?? "…";
   const last = row.lastMessage;
@@ -39,7 +41,7 @@ const InboxRow = ({ row, username }: { row: ConversationSummary; username: strin
           cx(styles.inboxRow, isActive && styles.inboxRowActive, unread > 0 && styles.unread)
         }
       >
-        <UserAvatar username={username ?? "?"} size={48} />
+        <UserAvatar username={username ?? "?"} src={peer?.avatar} size={48} />
         <span className={styles.inboxText}>
           <span className={styles.inboxName}>{name}</span>
           <span className={styles.inboxPreview}>{preview}</span>
@@ -112,7 +114,7 @@ const NewMessageModal = ({ open, onClose }: { open: boolean; onClose: () => void
                   })
                 }
               >
-                <UserAvatar username={friend.username} size={40} />
+                <UserAvatar username={friend.username} src={friend.avatar} size={40} />
                 <span className={styles.inboxName}>{friend.username}</span>
                 {openingId === friend.id ? <Spin size="small" /> : null}
               </button>
@@ -130,8 +132,8 @@ const Inbox = () => {
   const friends = useAppSelector((state) => state.friends.friends);
   const [picking, setPicking] = useState(false);
 
-  const names = useMemo(
-    () => new Map(friends.map((friend) => [friend.id, friend.username])),
+  const peers = useMemo(
+    () => new Map(friends.map((friend) => [friend.id, friend])),
     [friends],
   );
   const rows = useMemo(() => [...inbox].sort(newestFirst), [inbox]);
@@ -173,7 +175,7 @@ const Inbox = () => {
     body = (
       <ul className={styles.inboxList}>
         {rows.map((row) => (
-          <InboxRow key={row.id} row={row} username={names.get(row.peerId)} />
+          <InboxRow key={row.id} row={row} peer={peers.get(row.peerId)} />
         ))}
       </ul>
     );
