@@ -5,19 +5,22 @@ import {
   HeartFilled,
   HeartOutlined,
   MessageOutlined,
+  SendOutlined,
 } from "@ant-design/icons";
 import { Dropdown, Modal, message } from "antd";
 import moment from "moment";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
+import type { AuthRouteState } from "../../auth/components/AuthForm.types";
 import { fetchComments } from "../../comments/commentsSlice";
 import CommentsModal from "../../comments/components/Comment";
 import { useComposer } from "../composer/composerContext";
 import { parseTags, shortTime } from "../format";
 import { getStoryImageUrl } from "../images";
+import { postPath, sharePost } from "../share";
 import { deleteStory, likeStory } from "../storiesSlice";
 import type { Story as StoryModel } from "../story.types";
 import styles from "./Story.module.css";
@@ -27,7 +30,12 @@ const LONG_CAPTION = 125;
 const clampRatio = (width?: number, height?: number): number | null =>
   width && height ? Math.min(Math.max(width / height, 0.8), 1.91) : null;
 
-const Story = (story: StoryModel) => {
+type StoryProps = StoryModel & {
+  // Called after the owner deletes the post, e.g. to leave its own page.
+  onDeleted?: () => void;
+};
+
+const Story = ({ onDeleted, ...story }: StoryProps) => {
   const {
     caption,
     image,
@@ -44,6 +52,7 @@ const Story = (story: StoryModel) => {
   } = story;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { openEdit } = useComposer();
   const [modal, modalContext] = Modal.useModal();
   const user = useAppSelector((state) => state.auth.user);
@@ -61,6 +70,7 @@ const Story = (story: StoryModel) => {
     clampRatio(imageWidth, imageHeight),
   );
   const liking = useRef(false);
+  const sharing = useRef(false);
 
   const isLiked = user ? likes.includes(user._id) : false;
   const isOwner = user?._id === userId;
@@ -76,9 +86,18 @@ const Story = (story: StoryModel) => {
     void dispatch(fetchComments(_id));
   }, [dispatch, _id, user]);
 
+  // Come back to this page (a shared post, say) after signing in.
+  const goToSignIn = (): void => {
+    const state: AuthRouteState = {
+      mode: "signIn",
+      from: location.pathname + location.search,
+    };
+    navigate("/authForm", { state });
+  };
+
   const toggleLike = async (): Promise<void> => {
     if (!user) {
-      navigate("/authForm", { state: { mode: "signIn" } });
+      goToSignIn();
       return;
     }
     if (liking.current) return;
@@ -95,7 +114,7 @@ const Story = (story: StoryModel) => {
 
   const handleDoubleClick = (): void => {
     if (!user) {
-      navigate("/authForm", { state: { mode: "signIn" } });
+      goToSignIn();
       return;
     }
     setBurstKey((key) => key + 1);
@@ -104,7 +123,7 @@ const Story = (story: StoryModel) => {
 
   const openComments = (): void => {
     if (!user) {
-      navigate("/authForm", { state: { mode: "signIn" } });
+      goToSignIn();
       return;
     }
     void dispatch(fetchComments(_id));
@@ -123,11 +142,24 @@ const Story = (story: StoryModel) => {
         try {
           await dispatch(deleteStory(_id)).unwrap();
           void message.success("Post deleted.");
+          onDeleted?.();
         } catch {
           void message.error("Unable to delete post.");
         }
       },
     });
+  };
+
+  const share = async (): Promise<void> => {
+    if (sharing.current) return;
+    sharing.current = true;
+    try {
+      const outcome = await sharePost(_id, username);
+      if (outcome === "copied") void message.success("Link copied");
+      if (outcome === "failed") void message.error("Couldn't copy the link.");
+    } finally {
+      sharing.current = false;
+    }
   };
 
   return (
@@ -140,13 +172,15 @@ const Story = (story: StoryModel) => {
         <div className={styles.author}>
           <Link to={`/users/${userId}`} className={styles.username}>{username}</Link>
           <span className={styles.dot}>•</span>
-          <time
-            className={styles.time}
-            dateTime={postDate}
-            title={moment(postDate).format("LLL")}
-          >
-            {shortTime(postDate)}
-          </time>
+          <Link to={postPath(_id)} className={styles.timeLink}>
+            <time
+              className={styles.time}
+              dateTime={postDate}
+              title={moment(postDate).format("LLL")}
+            >
+              {shortTime(postDate)}
+            </time>
+          </Link>
         </div>
         {isOwner ? (
           <Dropdown
@@ -218,6 +252,14 @@ const Story = (story: StoryModel) => {
           onClick={openComments}
         >
           <MessageOutlined style={{ transform: "scaleX(-1)" }} />
+        </button>
+        <button
+          type="button"
+          className={styles.action}
+          aria-label="Share"
+          onClick={() => void share()}
+        >
+          <SendOutlined className={styles.shareIcon} />
         </button>
       </div>
 

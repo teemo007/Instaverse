@@ -11,6 +11,7 @@ import MessagesLayout, { NoConversation } from "../features/chat/components/Mess
 import Friends from "../features/friends/components/Friends";
 import Profile from "../features/friends/components/Profile";
 import Home from "../features/stories/components/Home";
+import PostPage from "../features/stories/components/PostPage";
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: "/", element: <Home /> },
+      { path: "/p/:storyId", element: <PostPage /> },
       { path: "/authForm", element: <AuthForm /> },
       { path: "/check-inbox", element: <CheckInbox /> },
       { path: "/verify-email", element: <VerifyEmail /> },
