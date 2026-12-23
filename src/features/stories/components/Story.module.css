@@ -66,6 +66,15 @@ a.username:hover {
   color: var(--text-secondary);
 }
 
+.timeLink {
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.timeLink:hover .time {
+  color: var(--text);
+}
+
 .more {
   display: inline-flex;
   align-items: center;
@@ -177,6 +186,11 @@ a.username:hover {
 
 .liked {
   color: var(--like);
+}
+
+/* Tilt the paper plane up, like a share icon, and nudge it level. */
+.shareIcon {
+  transform: translateY(-1px) rotate(-25deg);
 }
 
 .liked:hover {

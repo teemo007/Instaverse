@@ -7,7 +7,7 @@ import { afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { signedInAuth, stubMatchMedia } from "../../../test/renderWithStore";
 import { authReducer } from "../../auth/authSlice";
-import { storiesReducer } from "../../stories/storiesSlice";
+import { initialCurrentStory, storiesReducer } from "../../stories/storiesSlice";
 import type { Profile as PublicProfile } from "../friends.types";
 import { fetchProfileRequest } from "../friendsApi";
 import { friendsReducer } from "../friendsSlice";
@@ -30,7 +30,7 @@ it("keeps the new profile visible when a retry for the previous URL completes la
 
   const store = configureStore({
     reducer: { auth: authReducer, friends: friendsReducer, stories: storiesReducer },
-    preloadedState: { auth: signedInAuth, stories: { items: [], status: "succeeded" as const, error: null } },
+    preloadedState: { auth: signedInAuth, stories: { items: [], status: "succeeded" as const, error: null, current: initialCurrentStory } },
   });
   render(
     <Provider store={store}>
