@@ -6,7 +6,7 @@ export const postPath = (storyId: string): string =>
 export const postUrl = (storyId: string): string =>
   new URL(postPath(storyId), window.location.origin).href;
 
-const copyLink = async (url: string): Promise<ShareOutcome> => {
+export const copyLink = async (url: string): Promise<ShareOutcome> => {
   try {
     if (!navigator.clipboard) return "failed";
     await navigator.clipboard.writeText(url);

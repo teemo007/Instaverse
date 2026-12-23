@@ -1,4 +1,17 @@
+export interface PostPreview {
+  username: string;
+  avatar?: string;
+  image: string;
+  imageFileId?: string;
+  caption: string;
+}
+
+export type SendBody =
+  | { clientMessageId: string; text: string; type?: "text" }
+  | { clientMessageId: string; type: "post"; storyId: string };
+
 export interface LastMessage {
+  type?: "text" | "post";
   sequence: number;
   sender: string;
   text: string;
@@ -14,6 +27,9 @@ export interface ConversationSummary {
 }
 
 export interface ChatMessage {
+  type?: "text" | "post";
+  storyId?: string;
+  post?: PostPreview | null;
   _id: string;
   conversation: string;
   sender: string;

@@ -21,6 +21,7 @@ import {
 } from "../chatSlice";
 import type { PublicUser } from "../../friends/friends.types";
 import type { ChatMessage, PendingMessage } from "../chat.types";
+import SharedPostCard from "./SharedPostCard";
 import Composer from "./Composer";
 import styles from "./Messages.module.css";
 
@@ -37,6 +38,7 @@ type Item =
       kind: "message";
       key: string;
       text: string;
+      card?: ChatMessage;
       createdAt: string;
       mine: boolean;
       unreadSequence?: number;
@@ -62,6 +64,7 @@ const buildItems = (
       key: `m${message.sequence}`,
       sender: message.sender,
       text: message.text,
+      card: message.type === "post" ? message : undefined,
       createdAt: message.createdAt,
       pending: undefined as PendingMessage | undefined,
       unreadSequence: message.sender !== viewerId && !message.readAt ? message.sequence : undefined,
@@ -70,6 +73,7 @@ const buildItems = (
       key: `p${item.clientMessageId}`,
       sender: viewerId ?? "",
       text: item.text,
+      card: undefined,
       createdAt: item.createdAt,
       pending: item,
       unreadSequence: undefined,
@@ -94,6 +98,7 @@ const buildItems = (
       kind: "message",
       key: row.key,
       text: row.text,
+      card: row.card,
       createdAt: row.createdAt,
       mine: row.sender === viewerId,
       unreadSequence: row.unreadSequence,
@@ -404,16 +409,18 @@ const MessageBubble = ({ item, onRetry, onDiscard }: MessageBubbleProps) => {
         item.groupStart && styles.groupStart,
       )}
     >
-      <div
-        className={cx(
-          styles.bubble,
-          pending?.status === "sending" && styles.sending,
-          failed && styles.failed,
-        )}
-        title={time.format("LLL")}
-      >
-        {item.text}
-      </div>
+      {item.card ? <SharedPostCard message={item.card} /> : (
+        <div
+          className={cx(
+            styles.bubble,
+            pending?.status === "sending" && styles.sending,
+            failed && styles.failed,
+          )}
+          title={time.format("LLL")}
+        >
+          {item.text}
+        </div>
+      )}
       {pending && failed ? (
         <div className={styles.failure} role="alert">
           <span className={styles.failureText}>
