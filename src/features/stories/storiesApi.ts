@@ -1,9 +1,9 @@
 import { apiClient } from "../../api/client";
 
-import type { Story, StoryInput } from "./story.types";
+import type { Story, StoryInput, StoryPage, StoryQuery } from "./story.types";
 
-export const fetchStoriesRequest = async (): Promise<Story[]> => {
-  const { data } = await apiClient.get<Story[]>("/stories");
+export const fetchStoriesRequest = async (params: StoryQuery = {}): Promise<StoryPage> => {
+  const { data } = await apiClient.get<StoryPage>("/v2/stories", { params });
   return data;
 };
 

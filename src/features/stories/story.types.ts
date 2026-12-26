@@ -12,7 +12,18 @@ export interface Story {
   tags?: string;
   likes: string[];
   postDate: string;
-  comments: string[];
+  commentCount: number;
+}
+
+export interface StoryQuery {
+  before?: string;
+  userId?: string;
+}
+
+export interface StoryPage {
+  items: Story[];
+  nextCursor: string | null;
+  total?: number;
 }
 
 export interface StoryFormValues {

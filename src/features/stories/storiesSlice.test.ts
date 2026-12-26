@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { RootState } from "../../app/store";
+import { addComment, fetchComments } from "../comments/commentsSlice";
 import { userUpdated } from "../auth/authSlice";
 import {
   createStory,
@@ -25,7 +26,7 @@ const firstStory: Story = {
   tags: "first",
   likes: [],
   postDate: "2026-10-15T12:00:00.000Z",
-  comments: [],
+  commentCount: 0,
 };
 
 const secondStory: Story = {
@@ -36,7 +37,7 @@ const secondStory: Story = {
   image: "data:image/png;base64,second",
   likes: ["user-1"],
   postDate: "2026-10-15T13:00:00.000Z",
-  comments: ["comment-1"],
+  commentCount: 1,
 };
 
 const storyInput: StoryInput = {
@@ -67,6 +68,7 @@ describe("storiesSlice", () => {
     };
 
     expect(storiesReducer(state, fetchStories.pending("request-1"))).toEqual({
+      requestId: "request-1",
       items: [firstStory],
       status: "loading",
       error: null,
@@ -77,15 +79,68 @@ describe("storiesSlice", () => {
   it("replaces the collection when fetch succeeds", () => {
     expect(
       storiesReducer(
-        stateWithStories(firstStory),
-        fetchStories.fulfilled([secondStory], "request-1"),
+        storiesReducer(stateWithStories(firstStory), fetchStories.pending("request-1")),
+        fetchStories.fulfilled({ items: [secondStory], nextCursor: null }, "request-1", undefined),
       ),
     ).toEqual({
       items: [secondStory],
+      nextCursor: null,
       status: "succeeded",
       error: null,
       current: initialCurrentStory,
     });
+  });
+
+  it("syncs top-level counts on both copies until a fresh page arrives", () => {
+    const storyId = firstStory._id;
+    const comment = {
+      _id: "root", story_id: storyId, user_id: null, content: "Hi",
+      parentId: null, replies: [], createdAt: firstStory.postDate,
+    };
+    const state = withCurrent(stateWithStories(firstStory), firstStory);
+    const read = storiesReducer(state, fetchComments.fulfilled(
+      [comment, { ...comment, _id: "reply", parentId: comment._id }], "read", storyId,
+    ));
+    expect(read.items[0].commentCount).toBe(1);
+    const added = storiesReducer(read, addComment.fulfilled(
+      { ...comment, _id: "new" }, "add", { storyId, content: "Hi" },
+    ));
+    expect(added.current.item?.commentCount).toBe(2);
+    expect(added.items[0].commentCount).toBe(2);
+    const loading = storiesReducer(added, fetchStories.pending("refresh"));
+    const fresh = storiesReducer(loading, fetchStories.fulfilled(
+      { items: [{ ...firstStory, commentCount: 5 }], nextCursor: null }, "refresh", undefined,
+    ));
+    expect(fresh.items[0].commentCount).toBe(5);
+  });
+
+  it("keeps the cursor after a failure and appends only unseen posts on retry", () => {
+    const query = { before: "older" };
+    const first = { ...stateWithStories(firstStory), nextCursor: "older" };
+    const loading = storiesReducer(first, fetchStories.pending("page", query));
+    const failed = storiesReducer(loading, fetchStories.rejected(new Error("Offline"), "page", query));
+    expect(failed.items).toEqual([firstStory]);
+    expect(failed.nextCursor).toBe("older");
+    const retry = storiesReducer(failed, fetchStories.pending("retry", query));
+    const last = storiesReducer(retry, fetchStories.fulfilled(
+      { items: [firstStory, secondStory], nextCursor: null }, "retry", query,
+    ));
+    expect(last.items).toEqual([firstStory, secondStory]);
+    expect(last.nextCursor).toBeNull();
+    expect(last.error).toBeNull();
+  });
+
+  it("ignores late pages after switching to an author's posts", () => {
+    const query = { userId: secondStory.userId };
+    const loading = storiesReducer(stateWithStories(firstStory), fetchStories.pending("profile", query));
+    expect(loading.items).toEqual([]);
+    const ready = storiesReducer(loading, fetchStories.fulfilled(
+      { items: [secondStory], nextCursor: "older", total: 12 }, "profile", query,
+    ));
+    expect(ready.total).toBe(12);
+    expect(storiesReducer(ready, fetchStories.fulfilled(
+      { items: [firstStory], nextCursor: null }, "old", undefined,
+    ))).toEqual(ready);
   });
 
   it("puts a newly created story at the top of the feed", () => {
@@ -132,7 +187,7 @@ describe("storiesSlice", () => {
   it("stores the normalized error when fetch fails", () => {
     const error = { message: "Unable to load stories", status: 503 };
     const nextState = storiesReducer(
-      undefined,
+      storiesReducer(undefined, fetchStories.pending("request-1")),
       fetchStories.rejected(
         new Error("Rejected"),
         "request-1",

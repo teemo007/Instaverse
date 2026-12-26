@@ -39,6 +39,7 @@ type StoryProps = StoryModel & {
 const Story = ({ onDeleted, ...story }: StoryProps) => {
   const {
     caption,
+    commentCount,
     image,
     imageFileId,
     imageWidth,
@@ -57,12 +58,6 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
   const { openEdit } = useComposer();
   const [modal, modalContext] = Modal.useModal();
   const user = useAppSelector((state) => state.auth.user);
-  const commentCount = useAppSelector(
-    (state) =>
-      (state.comments.byStoryId[_id] ?? []).filter(
-        (comment) => comment.parentId === null,
-      ).length,
-  );
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
@@ -84,10 +79,8 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
     if (!user) {
       setCommentsOpen(false);
       setShareViewer(null);
-      return;
     }
-    void dispatch(fetchComments(_id));
-  }, [dispatch, _id, user]);
+  }, [user]);
 
   // Come back to this page (a shared post, say) after signing in.
   const goToSignIn = (): void => {
