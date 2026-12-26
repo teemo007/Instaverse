@@ -8,6 +8,7 @@ import { normalizeApiError } from "../../../api/errors";
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import UserAvatar from "../../../components/ui/UserAvatar";
 import AvatarEditor from "../../avatar/components/AvatarEditor";
+import { StoryPagination } from "../../stories/components/StoryList";
 import Story from "../../stories/components/Story";
 import { getStoryImageUrl } from "../../stories/images";
 import { fetchStories } from "../../stories/storiesSlice";
@@ -51,8 +52,8 @@ const UserProfile = ({ userId }: { userId: string }) => {
   }, [userId, revision]);
 
   useEffect(() => {
-    if (stories.status === "idle") void dispatch(fetchStories());
-  }, [dispatch, stories.status]);
+    if (state.status === "ready") void dispatch(fetchStories({ userId: state.profile.id }));
+  }, [dispatch, state]);
 
   if (state.status === "loading") {
     return (
@@ -99,6 +100,7 @@ const UserProfile = ({ userId }: { userId: string }) => {
       ? profile.relationship
       : listRelationship;
   const posts = stories.items.filter((story) => story.userId === profile.id);
+  const total = stories.total ?? posts.length;
   const openStory = posts.find((story) => story._id === openStoryId);
 
   return (
@@ -113,7 +115,7 @@ const UserProfile = ({ userId }: { userId: string }) => {
         <div className={styles.identity}>
           <h1 className={styles.username}>{profile.username}</h1>
           <p className={styles.meta}>
-            <strong>{posts.length}</strong> {posts.length === 1 ? "post" : "posts"}
+            <strong>{total}</strong> {total === 1 ? "post" : "posts"}
           </p>
           <FriendButton
             userId={profile.id}
@@ -145,7 +147,7 @@ const UserProfile = ({ userId }: { userId: string }) => {
               </li>
             ))}
           </ul>
-        ) : stories.status === "loading" || stories.status === "idle" ? (
+        ) : stories.error || stories.nextCursor ? null : stories.status === "loading" || stories.status === "idle" ? (
           <div className={styles.gridSkeleton} aria-busy="true" />
         ) : (
           <div className={styles.empty}>
@@ -157,6 +159,7 @@ const UserProfile = ({ userId }: { userId: string }) => {
             </p>
           </div>
         )}
+        <StoryPagination />
       </section>
 
       <Modal

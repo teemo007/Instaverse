@@ -19,13 +19,31 @@ export const SkeletonPost = () => (
   </div>
 );
 
+export const StoryPagination = () => {
+  const dispatch = useAppDispatch();
+  const { userId, nextCursor, status, error } = useAppSelector((state) => state.stories);
+  if (!nextCursor && !error) return null;
+
+  return (
+    <div>
+      {error && <p role="alert">{error.message}</p>}
+      <Button
+        loading={status === "loading"}
+        onClick={() => void dispatch(fetchStories({ userId, before: nextCursor ?? undefined }))}
+      >
+        {error ? "Try again" : "Load more"}
+      </Button>
+    </div>
+  );
+};
+
 const StoryList = () => {
   const dispatch = useAppDispatch();
   const { openCreate } = useComposer();
   const user = useAppSelector((state) => state.auth.user);
-  const { items: stories, status, error } = useAppSelector((state) => state.stories);
+  const { items: stories, status, error, nextCursor } = useAppSelector((state) => state.stories);
 
-  if (!stories.length) {
+  if (!stories.length && !nextCursor) {
     if (status === "idle" || status === "loading") {
       return (
         <div aria-busy="true" aria-label="Loading posts">
@@ -72,6 +90,7 @@ const StoryList = () => {
       {stories.map((story) => (
         <Story key={story._id} {...story} />
       ))}
+      <StoryPagination />
     </div>
   );
 };

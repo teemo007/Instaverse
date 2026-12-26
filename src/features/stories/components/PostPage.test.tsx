@@ -37,7 +37,7 @@ const post: Story = {
   image: "https://ik.imagekit.io/test/sunset.jpg",
   likes: [],
   postDate: "2026-12-01T12:00:00.000Z",
-  comments: [],
+  commentCount: 0,
 };
 
 const signedOut: AuthState = { ...signedInAuth, user: null, csrfToken: null };
@@ -128,6 +128,18 @@ describe("PostPage", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: "Like" }));
     expect(await screen.findByText(`Sign in, then return to /p/${post._id}`)).toBeInTheDocument();
+  });
+
+  it("loads comments only when the visitor opens them", async () => {
+    vi.mocked(fetchStoryRequest).mockResolvedValue({ ...post, commentCount: 2 });
+    vi.mocked(fetchCommentsRequest).mockResolvedValue([]);
+    renderPost(post._id, signedInAuth);
+
+    const open = await screen.findByRole("button", { name: "View all 2 comments" });
+    expect(fetchCommentsRequest).not.toHaveBeenCalled();
+    fireEvent.click(open);
+    expect(fetchCommentsRequest).toHaveBeenCalledExactlyOnceWith(post._id);
+    expect(await screen.findByText("No comments yet.")).toBeInTheDocument();
   });
 
   it("likes a post that isn't in the feed", async () => {

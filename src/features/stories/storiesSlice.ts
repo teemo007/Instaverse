@@ -3,6 +3,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { AppError, AsyncStatus } from "../../api/api.types";
 import { normalizeApiError } from "../../api/errors";
 import type { RootState } from "../../app/store";
+import { addComment, fetchComments } from "../comments/commentsSlice";
 import { userUpdated } from "../auth/authSlice";
 import {
   createStoryRequest,
@@ -12,7 +13,7 @@ import {
   likeStoryRequest,
   updateStoryRequest,
 } from "./storiesApi";
-import type { Story, StoryInput } from "./story.types";
+import type { Story, StoryInput, StoryPage, StoryQuery } from "./story.types";
 
 // The post opened from a link (/p/:id). It is kept apart from the feed so a
 // post that was never in the feed can still be liked, edited and deleted.
@@ -25,6 +26,10 @@ export interface CurrentStoryState {
 
 export interface StoriesState {
   items: Story[];
+  userId?: string;
+  nextCursor?: string | null;
+  total?: number;
+  requestId?: string;
   status: AsyncStatus;
   error: AppError | null;
   current: CurrentStoryState;
@@ -56,13 +61,20 @@ const replaceStory = (state: StoriesState, story: Story): void => {
   if (state.current.item?._id === story._id) state.current.item = story;
 };
 
+const updateCommentCount = (state: StoriesState, id: string, count?: number): void => {
+  const feedItem = state.items.find(item => item._id === id);
+  for (const item of [feedItem, state.current.item]) {
+    if (item?._id === id) item.commentCount = count ?? item.commentCount + 1;
+  }
+};
+
 export const fetchStories = createAsyncThunk<
-  Story[],
-  void,
+  StoryPage,
+  StoryQuery | void,
   { rejectValue: AppError }
->("stories/fetchStories", async (_, { rejectWithValue }) => {
+>("stories/fetchStories", async (query, { rejectWithValue }) => {
   try {
-    return await fetchStoriesRequest();
+    return await fetchStoriesRequest(query || {});
   } catch (error) {
     return rejectWithValue(normalizeApiError(error));
   }
@@ -137,16 +149,36 @@ const storiesSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchStories.pending, (state) => {
+      .addCase(fetchStories.pending, (state, action) => {
+        const userId = action.meta.arg?.userId;
+        if (state.userId !== userId) {
+          state.items = [];
+          state.total = undefined;
+          state.nextCursor = null;
+        }
+        state.userId = userId;
+        state.requestId = action.meta.requestId;
         state.status = "loading";
         state.error = null;
       })
       .addCase(fetchStories.fulfilled, (state, action) => {
-        state.items = action.payload;
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
+        const { items, nextCursor, total } = action.payload;
+        if (action.meta.arg?.before) {
+          const loaded = new Set(state.items.map(item => item._id));
+          state.items.push(...items.filter(item => !loaded.has(item._id)));
+        } else {
+          state.items = items;
+        }
+        state.nextCursor = nextCursor;
+        state.total = total;
         state.status = "succeeded";
         state.error = null;
       })
       .addCase(fetchStories.rejected, (state, action) => {
+        if (state.requestId !== action.meta.requestId) return;
+        state.requestId = undefined;
         state.status = "failed";
         state.error = action.payload ?? normalizeApiError(action.error);
       })
@@ -171,62 +203,31 @@ const storiesSlice = createSlice({
         state.current.status = "failed";
         state.current.error = action.payload ?? normalizeApiError(action.error);
       })
-      .addCase(createStory.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
+      .addCase(fetchComments.fulfilled, (state, action) => {
+        const count = action.payload.filter(comment => comment.parentId === null).length;
+        updateCommentCount(state, action.meta.arg, count);
+      })
+      .addCase(addComment.fulfilled, (state, action) => {
+        updateCommentCount(state, action.meta.arg.storyId);
       })
       .addCase(createStory.fulfilled, (state, action) => {
+        if (state.userId && state.userId !== action.payload.userId) return;
         state.items.unshift(action.payload);
-        state.status = "succeeded";
-        state.error = null;
-      })
-      .addCase(createStory.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload ?? normalizeApiError(action.error);
-      })
-      .addCase(updateStory.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
+        if (state.total !== undefined) state.total++;
       })
       .addCase(updateStory.fulfilled, (state, action) => {
         replaceStory(state, action.payload);
-        state.status = "succeeded";
-        state.error = null;
-      })
-      .addCase(updateStory.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload ?? normalizeApiError(action.error);
-      })
-      .addCase(deleteStory.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
       })
       .addCase(deleteStory.fulfilled, (state, action) => {
-        state.items = state.items.filter(
-          (story) => story._id !== action.payload,
-        );
-        if (state.current.item?._id === action.payload) {
-          state.current.item = null;
+        const index = state.items.findIndex(item => item._id === action.payload);
+        if (index !== -1) {
+          state.items.splice(index, 1);
+          if (state.total !== undefined) state.total--;
         }
-        state.status = "succeeded";
-        state.error = null;
-      })
-      .addCase(deleteStory.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload ?? normalizeApiError(action.error);
-      })
-      .addCase(likeStory.pending, (state) => {
-        state.status = "loading";
-        state.error = null;
+        if (state.current.item?._id === action.payload) state.current.item = null;
       })
       .addCase(likeStory.fulfilled, (state, action) => {
         replaceStory(state, action.payload);
-        state.status = "succeeded";
-        state.error = null;
-      })
-      .addCase(likeStory.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload ?? normalizeApiError(action.error);
       })
       // The feed shows the author's live avatar, so a new one shows on old posts.
       .addCase(userUpdated, (state, action) => {

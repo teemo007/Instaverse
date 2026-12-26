@@ -13,7 +13,7 @@ const me = { ...signedInAuth.user!, avatar: photo };
 
 const story = (id: string, userId: string): Story => ({
   _id: id, caption: "", username: userId, userId, image: "https://x.test/p.jpg",
-  likes: [], postDate: "2026-12-01T00:00:00.000Z", comments: [],
+  likes: [], postDate: "2026-12-01T00:00:00.000Z", commentCount: 0,
 });
 const comment = (id: string, userId: string): Comment => ({
   _id: id, story_id: "s1", user_id: { _id: userId, username: userId }, content: "hi",
