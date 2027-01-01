@@ -142,6 +142,20 @@ describe("PostPage", () => {
     expect(await screen.findByText("No comments yet.")).toBeInTheDocument();
   });
 
+  it("opens the thread and highlights a reply from a notification", async () => {
+    vi.mocked(fetchStoryRequest).mockResolvedValue(post);
+    const base = {
+      story_id: post._id, createdAt: post.postDate, user_id: { username: "Alice" },
+    };
+    vi.mocked(fetchCommentsRequest).mockResolvedValue([
+      { ...base, _id: "root", parentId: null, replies: ["child"], content: "First" },
+      { ...base, _id: "child", parentId: "root", replies: [], content: "Second" },
+    ]);
+    renderPost(post._id + "?comment=child", signedInAuth);
+    expect((await screen.findByText("Second")).closest("li")).toHaveAttribute("aria-current", "true");
+    expect(screen.getByText("Hide replies")).toBeInTheDocument();
+  });
+
   it("likes a post that isn't in the feed", async () => {
     vi.mocked(fetchStoryRequest).mockResolvedValue(post);
     vi.mocked(fetchCommentsRequest).mockResolvedValue([]);

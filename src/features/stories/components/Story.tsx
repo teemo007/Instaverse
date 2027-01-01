@@ -33,10 +33,11 @@ const clampRatio = (width?: number, height?: number): number | null =>
 
 type StoryProps = StoryModel & {
   // Called after the owner deletes the post, e.g. to leave its own page.
+  targetComment?: string;
   onDeleted?: () => void;
 };
 
-const Story = ({ onDeleted, ...story }: StoryProps) => {
+const Story = ({ onDeleted, targetComment, ...story }: StoryProps) => {
   const {
     caption,
     commentCount,
@@ -125,6 +126,13 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
     void dispatch(fetchComments(_id));
     setCommentsOpen(true);
   };
+
+  const viewerId = user?._id;
+  useEffect(() => {
+    if (!targetComment || !viewerId) return;
+    void dispatch(fetchComments(_id));
+    setCommentsOpen(true);
+  }, [dispatch, _id, targetComment, viewerId]);
 
   const confirmDelete = (): void => {
     void modal.confirm({
@@ -313,6 +321,7 @@ const Story = ({ onDeleted, ...story }: StoryProps) => {
       ) : null}
       {user ? (
         <CommentsModal
+          targetComment={targetComment}
           open={commentsOpen}
           onClose={() => setCommentsOpen(false)}
           story={story}

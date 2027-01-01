@@ -7,6 +7,7 @@ export interface ReplyTarget {
 }
 
 export interface CommentsModalProps {
+  targetComment?: string;
   open: boolean;
   onClose: () => void;
   story: Story;

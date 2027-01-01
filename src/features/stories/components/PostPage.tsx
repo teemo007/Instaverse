@@ -1,6 +1,6 @@
 import { Button } from "antd";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useAppDispatch, useAppSelector } from "../../../app/hooks";
 import { fetchStory, selectStoryById } from "../storiesSlice";
@@ -18,6 +18,7 @@ const PostPage = () => {
 const Post = ({ storyId }: { storyId: string }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [query] = useSearchParams();
   const [revision, setRevision] = useState(0);
   const story = useAppSelector((state) => selectStoryById(state, storyId));
   const current = useAppSelector((state) => state.stories.current);
@@ -54,7 +55,7 @@ const Post = ({ storyId }: { storyId: string }) => {
   if (story) {
     return (
       <div className={styles.page}>
-        <Story {...story} onDeleted={() => navigate("/", { replace: true })} />
+        <Story {...story} targetComment={query.get("comment") ?? undefined} onDeleted={() => navigate("/", { replace: true })} />
       </div>
     );
   }

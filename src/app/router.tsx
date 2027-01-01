@@ -30,6 +30,10 @@ export const router = createBrowserRouter([
         children: [
           { path: "/users/:userId", element: <Profile /> },
           { path: "/u/:userId", element: <Profile /> },
+          {
+            path: "/notifications",
+            lazy: async () => ({ Component: (await import("../features/notifications/Notifications")).default }),
+          },
           { path: "/friends", element: <Friends /> },
           {
             path: "/messages",

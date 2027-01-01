@@ -1,4 +1,5 @@
 import {
+  BellOutlined,
   DesktopOutlined,
   HomeFilled,
   HomeOutlined,
@@ -49,6 +50,13 @@ const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
   const { status, user } = useAppSelector((state) => state.auth);
   const incomingCount = useAppSelector(selectIncomingCount);
   const unreadCount = useAppSelector(selectUnreadTotal);
+  const notifications = useAppSelector(state => state.notifications.unreadCount);
+  const notificationsLabel = notifications ? `Notifications, ${notifications} unread` : "Notifications";
+  const bell = (
+    <Badge count={notifications} size="small" overflowCount={99}>
+      <BellOutlined className={styles.badgedIcon} />
+    </Badge>
+  );
   const messagesLabel = unreadLabel(unreadCount);
   const navigate = useNavigate();
   const profilePath = user ? `/users/${user._id}` : "/";
@@ -141,6 +149,16 @@ const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
                 </NavLink>
               </li>
               <li>
+                <NavLink
+                  to="/notifications"
+                  aria-label={notificationsLabel}
+                  className={({ isActive }) => cx(styles.navItem, isActive && styles.navItemActive)}
+                >
+                  <span className={styles.navIcon}>{bell}</span>
+                  <span className={styles.navLabel}>Notifications</span>
+                </NavLink>
+              </li>
+              <li>
                 <button type="button" className={styles.navItem} onClick={openCreate}>
                   <span className={styles.navIcon}>
                     <PlusSquareOutlined />
@@ -217,7 +235,11 @@ const AppBar = ({ hideMobileTabbar = false }: AppBarProps) => {
           <Wordmark className={styles.wordmark} />
         </Link>
         <div className={styles.topbarActions}>
-          {user ? null : (
+          {user ? (
+            <NavLink to="/notifications" aria-label={notificationsLabel} className={styles.iconButton}>
+              {bell}
+            </NavLink>
+          ) : (
             <>
               <Dropdown trigger={["click"]} placement="bottomRight" menu={schemeMenu}>
                 <button

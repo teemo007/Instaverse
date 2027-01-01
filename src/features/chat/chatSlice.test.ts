@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { authReducer, sessionExpired } from "../auth/authSlice";
 import { commentsReducer } from "../comments/commentsSlice";
 import { friendsReducer } from "../friends/friendsSlice";
+import { notificationsReducer } from "../notifications/notificationsSlice";
 import { storiesReducer } from "../stories/storiesSlice";
 import { chatMiddleware } from "./chatMiddleware";
 import {
@@ -48,6 +49,7 @@ const makeStore = () =>
     reducer: {
       auth: authReducer,
       stories: storiesReducer,
+      notifications: notificationsReducer,
       comments: commentsReducer,
       friends: friendsReducer,
       chat: chatReducer,

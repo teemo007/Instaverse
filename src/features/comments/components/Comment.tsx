@@ -11,22 +11,25 @@ import { addComment, addReply } from "../commentsSlice";
 import styles from "./Comment.module.css";
 import type { CommentsModalProps, ReplyTarget } from "./Comment.types";
 import ReplyList from "./ReplyList";
+import { focusComment } from "./focusComment";
 
 const MAX_LENGTH = 100;
 
 interface CommentItemProps {
+  targetComment?: string;
   comment: CommentModel;
   comments: readonly CommentModel[];
   onReply: (target: ReplyTarget) => void;
 }
 
-const CommentItem = ({ comment, comments, onReply }: CommentItemProps) => {
+const CommentItem = ({ comment, comments, onReply, targetComment }: CommentItemProps) => {
   const [expanded, setExpanded] = useState(false);
   const username = comment.user_id?.username ?? "Unknown";
   const isLong = comment.content.length > 90;
 
   return (
-    <li className={styles.item}>
+    <li className={styles.item} aria-current={targetComment === comment._id || undefined}
+      ref={targetComment === comment._id ? focusComment : undefined}>
       <UserAvatar username={username} src={comment.user_id?.avatar} size={32} />
       <div className={styles.itemBody}>
         <p
@@ -56,13 +59,13 @@ const CommentItem = ({ comment, comments, onReply }: CommentItemProps) => {
             </button>
           ) : null}
         </div>
-        <ReplyList comments={comments} rootComment={comment} setReplyTarget={onReply} />
+        <ReplyList targetComment={targetComment} comments={comments} rootComment={comment} setReplyTarget={onReply} />
       </div>
     </li>
   );
 };
 
-const CommentsModal = ({ open, onClose, story }: CommentsModalProps) => {
+const CommentsModal = ({ open, onClose, story, targetComment }: CommentsModalProps) => {
   const { _id: storyId, username: storyOwner, avatar: ownerAvatar, caption, image, imageFileId, tags, postDate } =
     story;
   const dispatch = useAppDispatch();
@@ -161,6 +164,7 @@ const CommentsModal = ({ open, onClose, story }: CommentsModalProps) => {
               {topLevelComments.map((comment) => (
                 <CommentItem
                   key={comment._id}
+                  targetComment={targetComment}
                   comment={comment}
                   comments={comments}
                   onReply={startReply}
@@ -174,7 +178,9 @@ const CommentsModal = ({ open, onClose, story }: CommentsModalProps) => {
               </div>
             ) : null}
 
-            {status !== "loading" && topLevelComments.length === 0 ? (
+            {status === "succeeded" && targetComment && !comments.some(c => c._id === targetComment) ? (
+              <p role="status">This comment is no longer available.</p>
+            ) : status !== "loading" && topLevelComments.length === 0 ? (
               <div className={styles.empty}>
                 <p className={styles.emptyTitle}>No comments yet.</p>
                 <p className={styles.emptyText}>Start the conversation.</p>

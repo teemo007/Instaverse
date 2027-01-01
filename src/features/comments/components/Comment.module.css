@@ -60,6 +60,11 @@
   font-weight: 600;
 }
 
+.list li[aria-current="true"] {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-radius: var(--radius-sm);
+}
+
 .list {
   flex: 1;
   overflow-y: auto;

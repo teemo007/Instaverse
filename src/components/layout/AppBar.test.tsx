@@ -10,6 +10,7 @@ import { authReducer } from "../../features/auth/authSlice";
 import { signOutRequest } from "../../features/auth/authApi";
 import { chatReducer, type ChatState } from "../../features/chat/chatSlice";
 import { friendsReducer } from "../../features/friends/friendsSlice";
+import { notificationsReducer, fetchUnread } from "../../features/notifications/notificationsSlice";
 import { ComposerContext } from "../../features/stories/composer/composerContext";
 import AppBar from "./AppBar";
 
@@ -61,9 +62,10 @@ const chatWithUnread = (counts: number[]): ChatState => ({
 const renderSignedIn = (
   incoming: { id: string; username: string }[] = [],
   unread: number[] = [],
+  notificationCount = 0,
 ) => {
   const store = configureStore({
-    reducer: { auth: authReducer, friends: friendsReducer, chat: chatReducer },
+    reducer: { auth: authReducer, friends: friendsReducer, chat: chatReducer, notifications: notificationsReducer },
     preloadedState: {
       chat: chatWithUnread(unread),
       friends: {
@@ -83,6 +85,8 @@ const renderSignedIn = (
       },
     },
   });
+  store.dispatch(fetchUnread.pending("badge", undefined));
+  store.dispatch(fetchUnread.fulfilled({ unreadCount: notificationCount }, "badge", undefined));
   render(
     <Provider store={store}>
       <ComposerContext.Provider value={{ openCreate: vi.fn(), openEdit: vi.fn() }}>
@@ -166,6 +170,13 @@ describe("AppBar friends", () => {
     );
     expect(screen.getAllByRole("link", { name: "Friends" })).toHaveLength(2);
   });
+});
+
+it("shows the notification count on desktop and mobile", () => {
+  renderSignedIn([], [], 3);
+  const links = screen.getAllByRole("link", { name: "Notifications, 3 unread" });
+  expect(links).toHaveLength(2);
+  links.forEach(link => expect(link).toHaveAttribute("href", "/notifications"));
 });
 
 describe("AppBar messages", () => {
