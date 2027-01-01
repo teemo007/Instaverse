@@ -9,6 +9,7 @@ import { chatMiddleware } from "../features/chat/chatMiddleware";
 import { chatReducer } from "../features/chat/chatSlice";
 import { commentsReducer } from "../features/comments/commentsSlice";
 import { friendsReducer } from "../features/friends/friendsSlice";
+import { notificationsReducer } from "../features/notifications/notificationsSlice";
 import { storiesReducer } from "../features/stories/storiesSlice";
 
 export const store = configureStore({
@@ -19,6 +20,7 @@ export const store = configureStore({
     comments: commentsReducer,
     friends: friendsReducer,
     chat: chatReducer,
+    notifications: notificationsReducer,
   },
 });
 

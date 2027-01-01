@@ -1,0 +1,75 @@
+.page {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+.header, .actions, .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header h1 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.actions {
+  margin: 8px 0 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.list {
+  list-style: none;
+}
+.row {
+  width: 100%;
+  gap: 14px;
+  padding: 16px 12px;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.row[data-unread="true"] {
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+.row:hover {
+  background: var(--surface-hover);
+}
+.copy {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.copy time {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+}
+.footer {
+  text-align: center;
+  padding: 28px 12px;
+  color: var(--text-secondary);
+}
+.footer h2 {
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 18px;
+}
+.footer p {
+  margin: 8px auto 16px;
+  max-width: 320px;
+}
+.bell {
+  font-size: 36px;
+}

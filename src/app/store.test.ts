@@ -14,12 +14,13 @@ const session: AuthSession = {
 };
 
 describe("store", () => {
-  it("contains exactly the five domain slices", () => {
+  it("contains the registered domain slices", () => {
     expect(Object.keys(store.getState()).sort()).toEqual([
       "auth",
       "chat",
       "comments",
       "friends",
+      "notifications",
       "stories",
     ]);
   });
